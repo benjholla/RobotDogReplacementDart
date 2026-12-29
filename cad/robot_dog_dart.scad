@@ -28,20 +28,20 @@
 part = "full_exact"; // ["full_exact", "full_split_halves", "fit_test_single", "fit_test_pack", "vertical_exact"]
 
 /* [Critical Fit & Catch Dimensions (mm)] */
-// Main shaft outer diameter (slides inside launcher barrel)
-shaft_d = 4.15;
+// Main shaft outer diameter (slides inside launcher barrel; 4.25 mm confirmed smooth fit)
+shaft_d = 4.25;
 // Tail cylinder outer diameter (OEM matches shaft diameter)
-tail_d = 4.15;
-// Tail length from rounded rear tip to the 90-degree catch shoulder
-tail_len = 13.0;
-// Catch groove neck diameter (engaged by internal launcher sear/latch)
-groove_d = 2.30;
+tail_d = 4.25;
+// Tail length from rounded rear tip to the 90-degree catch shoulder (v2 side-by-side calibrated)
+tail_len = 12.6;
+// Catch groove neck diameter (v2 calibrated to OEM 2.50 mm; +28% bending strength over 2.30 mm)
+groove_d = 2.50;
 // Catch groove flat axial length
 groove_len = 2.70;
 // Conical ramp length transitioning from groove back up to main shaft
-ramp_len = 2.40;
+ramp_len = 2.20;
 // Exposed straight shaft length between ramp end and front collar
-exposed_shaft_len = 34.5;
+exposed_shaft_len = 34.7;
 
 /* [Front Collar & Mushroom Tip Dimensions (mm)] */
 // Front collar outer diameter (OEM red sleeve)
@@ -56,8 +56,8 @@ dome_len = 8.1;
 /* [Fine Details & Stress Relief (mm)] */
 // Tiny edge break on the outer rim of the 90-deg catch lip (prevents print burr)
 catch_outer_chamfer = 0.12;
-// Small root fillet at the inner corner of the catch groove (reduces snap stress)
-groove_root_fillet = 0.20;
+// Generous root fillet at the inner corner of the catch groove (reduces snap stress)
+groove_root_fillet = 0.35;
 // Rear bevel where the collar meets the shaft
 collar_rear_bevel = 0.35;
 // Tiny rim rounding on the outer back edge of the mushroom dome
@@ -68,8 +68,8 @@ dome_rim_radius = 0.25;
 bed_flat_depth = 0.35;
 // For full_split_halves: spacing between the two halves on the build plate
 split_pair_spacing = 15.0;
-// For fit_test_pack: shaft diameters to test on one plate
-test_diameters = [3.95, 4.10, 4.25];
+// For fit_test_pack: shaft diameters to test on one plate (centered on proven 4.25 mm fit)
+test_diameters = [4.15, 4.25, 4.35];
 // For fit_test_pack: Y spacing between test darts
 test_pack_spacing = 15.0;
 
@@ -282,9 +282,11 @@ module dart_fit_test_single(
         translate([-2, -dome_d, -dome_d])
             cube([total_len + 4, dome_d * 2, dome_d]);
 
-        // Emboss subtle size label on top of collar if provided
+        // Shave a tiny flat pad and engrave size label on top of collar when labeled
         if (label != "") {
-            translate([st[4] + collar_len / 2, 0, z_axis + collar_d / 2 - 0.55])
+            translate([st[4] + 1.0, -2.5, z_axis + collar_d / 2 - 0.30])
+                cube([collar_len - 2.0, 5.0, 1.0]);
+            translate([st[4] + collar_len / 2, 0, z_axis + collar_d / 2 - 0.70])
                 linear_extrude(height = 0.8)
                     text(label, size = 2.2, font = "Liberation Sans:style=Bold",
                          halign = "center", valign = "center", $fn = 12);
@@ -312,7 +314,7 @@ if (part == "full_exact") {
 } else if (part == "full_split_halves") {
     dart_full_split_halves();
 } else if (part == "fit_test_single") {
-    dart_fit_test_single(s_d = shaft_d, label = str(shaft_d));
+    dart_fit_test_single(s_d = shaft_d, label = "");
 } else if (part == "fit_test_pack") {
     dart_fit_test_pack();
 } else if (part == "vertical_exact") {

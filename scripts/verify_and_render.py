@@ -156,7 +156,7 @@ def render_photo_overlay(full_tris, photo_path, out_path):
 
     fig, ax = plt.subplots(figsize=(12, 5.2), dpi=160)
     ax.imshow(im)
-    ax.plot(x_px, y_top, color="#00FF66", linewidth=2.0, label="CAD Profile Overlay (Nominal Ø4.15 mm)")
+    ax.plot(x_px, y_top, color="#00FF66", linewidth=2.0, label="CAD Profile Overlay (v2 Calibrated Ø4.25 mm)")
     ax.plot(x_px, y_bot, color="#00FF66", linewidth=2.0)
     ax.set_xlim(140, 1024)
     ax.set_ylim(590, 140)
@@ -176,14 +176,14 @@ def render_dimensioned_drawing(full_tris, out_path):
     ax.fill_between(xs, -rs, rs, color="#DCE8F8", edgecolor="#1B4F72", linewidth=1.7)
     ax.axhline(0, color="#7F8C8D", linestyle="--", linewidth=0.8)
 
-    # Axial station callouts
+    # Axial station callouts (v2 side-by-side calibrated)
     stations = [
-        (0.0, 13.0, "Tail\n13.0", -8.8),
-        (13.0, 15.7, "Groove\n2.7", -11.5),
-        (15.7, 18.1, "Ramp\n2.4", -8.8),
-        (18.1, 52.6, "Main Shaft\n34.5", -8.8),
-        (52.6, 63.1, "Collar\n10.5", -8.8),
-        (63.1, 71.2, "Dome\n8.1", -8.8),
+        (0.0, 12.6, "Tail\n12.6", -8.8),
+        (12.6, 15.3, "Groove\n2.7", -11.5),
+        (15.3, 17.5, "Ramp\n2.2", -8.8),
+        (17.5, 52.2, "Main Shaft\n34.7", -8.8),
+        (52.2, 62.7, "Collar\n10.5", -8.8),
+        (62.7, 70.8, "Dome\n8.1", -8.8),
     ]
     for x0, x1, txt, yy in stations:
         ax.plot([x0, x0], [0, yy - 0.8], color="#95A5A6", linestyle=":", linewidth=0.8)
@@ -193,17 +193,17 @@ def render_dimensioned_drawing(full_tris, out_path):
         ax.text((x0 + x1) / 2, yy - 0.6, txt, ha="center", va="top", fontsize=8.5, fontweight="bold", color="#2C3E50")
 
     # Overall length arrow
-    ax.annotate("", xy=(71.2, -14.8), xytext=(0, -14.8),
+    ax.annotate("", xy=(70.8, -14.8), xytext=(0, -14.8),
                 arrowprops=dict(arrowstyle="<->", color="#C0392B", lw=1.3))
-    ax.text(35.6, -15.3, "Overall Length: 71.2 mm", ha="center", va="top", fontsize=9.5, fontweight="bold", color="#C0392B")
+    ax.text(35.4, -15.3, "Overall Length: 70.8 mm", ha="center", va="top", fontsize=9.5, fontweight="bold", color="#C0392B")
 
     # Diameter callouts
     diams = [
-        (6.5, 4.15 / 2, "Ø4.15 mm\n(Tail)", 6.5),
-        (14.35, 2.30 / 2, "Ø2.30 mm\n(Catch Groove)", 9.5),
-        (35.0, 4.15 / 2, "Ø4.15 mm\n(Shaft)", 6.5),
-        (57.8, 6.00 / 2, "Ø6.00 mm\n(Collar)", 8.0),
-        (64.5, 11.2 / 2, "Ø11.2 mm\n(Dome)", 9.5),
+        (6.3, 4.25 / 2, "Ø4.25 mm\n(Tail)", 6.5),
+        (13.95, 2.50 / 2, "Ø2.50 mm\n(Catch Groove)", 9.5),
+        (35.0, 4.25 / 2, "Ø4.25 mm\n(Shaft)", 6.5),
+        (57.4, 6.00 / 2, "Ø6.00 mm\n(Collar)", 8.0),
+        (64.2, 11.2 / 2, "Ø11.2 mm\n(Dome)", 9.5),
     ]
     for xx, rr, txt, y_lbl in diams:
         ax.annotate("", xy=(xx, rr), xytext=(xx, -rr),
@@ -213,16 +213,16 @@ def render_dimensioned_drawing(full_tris, out_path):
                     arrowprops=dict(arrowstyle="->", color="#117864", lw=0.9))
 
     # Highlight 90-deg catch shoulder
-    ax.annotate("Sharp 90° Catch Face", xy=(13.0, 2.0), xytext=(7.2, 12.2),
+    ax.annotate("Sharp 90° Catch Face\n(R0.35 mm root fillet)", xy=(12.6, 2.05), xytext=(7.2, 12.0),
                 ha="center", fontsize=8.5, fontweight="bold", color="#B03A2E",
                 arrowprops=dict(arrowstyle="->", color="#B03A2E", lw=1.2))
 
     ax.set_aspect("equal")
-    ax.set_xlim(-4, 76)
+    ax.set_xlim(-4, 75.5)
     ax.set_ylim(-18, 15.5)
     ax.set_xlabel("Axial Position from Tail Tip (mm)")
     ax.set_ylabel("Radius (mm)")
-    ax.set_title("Tueesn Robot Dog Replacement Dart — Nominal Dimensions (mm)", fontsize=12, fontweight="bold")
+    ax.set_title("Tueesn Robot Dog Replacement Dart — v2 Calibrated Dimensions (mm)", fontsize=12, fontweight="bold")
     ax.grid(True, linestyle=":", alpha=0.35)
     plt.tight_layout()
     plt.savefig(out_path, dpi=160, bbox_inches="tight")
@@ -272,10 +272,10 @@ def main():
     args = parser.parse_args()
 
     variants = [
-        ("fit_test_pack", "Support-Free Fit Test Pack (3.95 / 4.10 / 4.25 mm)", "#E67E22"),
+        ("fit_test_pack", "Support-Free Fit Test Pack (4.15 / 4.25 / 4.35 mm)", "#E67E22"),
         ("full_exact", "Full 1-Piece Exact OEM Profile (Horizontal)", "#2E86C1"),
         ("full_split_halves", "Support-Free Lengthwise Split Halves", "#28B463"),
-        ("fit_test_single", "Single Support-Free Proof-of-Concept Dart (4.15 mm)", "#8E44AD"),
+        ("fit_test_single", "Single Support-Free Proof-of-Concept Dart (4.25 mm)", "#8E44AD"),
     ]
 
     meshes = {}
