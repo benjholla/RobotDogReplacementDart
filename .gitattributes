@@ -1,0 +1,7 @@
+# Treat rendered images as binary
+*.png binary
+*.jpg binary
+
+# Enforce platform-appropriate line endings for wrapper scripts
+*.sh text eol=lf
+*.bat text eol=crlf

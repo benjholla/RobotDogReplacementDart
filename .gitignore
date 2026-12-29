@@ -1,0 +1,82 @@
+# ==========================================
+# Secrets & API Keys
+# ==========================================
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+secrets.json
+
+# ==========================================
+# Generated 3D Meshes & Textures
+# Rebuild locally anytime via ./build.sh (macOS/Linux) or build.bat (Windows)
+# ==========================================
+*.stl
+*.3mf
+*.obj
+*.mtl
+*.glb
+*.gltf
+*.fbx
+*.ply
+*.usdz
+*.usd
+*.step
+*.stp
+
+# Slicer & Printer Output
+*.gcode
+*.gcode.3mf
+*.bgcode
+
+# ==========================================
+# Generated Output & Cache Directories
+# (renders/ stays tracked for README documentation diagrams)
+# ==========================================
+exports/
+output/
+outputs/
+generated/
+models/
+tmp/
+temp/
+
+# ==========================================
+# Python Environment & Caches
+# ==========================================
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.ipynb_checkpoints/
+
+# ==========================================
+# CAD & Slicer Temp / Backup Files
+# ==========================================
+# OpenSCAD / CadQuery
+*.scad~
+*.csg
+*.ast
+
+# Blender
+*.blend1
+*.blend2
+
+# FreeCAD
+*.FCBak
+*.FCStd1
+
+# ==========================================
+# OS & IDE
+# ==========================================
+.DS_Store
+Thumbs.db
+*.swp
+.vscode/
+.idea/

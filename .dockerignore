@@ -1,0 +1,10 @@
+.git
+exports
+renders
+__pycache__
+*.stl
+*.3mf
+*.gcode
+*.gcode.3mf
+*.bgcode
+.DS_Store
