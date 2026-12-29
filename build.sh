@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Dockerized build wrapper for macOS & Linux
+# Dockerized build wrapper for macOS, Linux, and Windows Git Bash / WSL
 # Builds all Bambu-ready .3mf and Binary .stl dart models into exports/
 set -euo pipefail
 
@@ -56,9 +56,23 @@ if ! docker info >/dev/null 2>&1; then
   exit 1
 fi
 
+# Prevent Git Bash / MSYS2 on Windows from rewriting "/work" into a Windows path
+export MSYS_NO_PATHCONV=1
+export MSYS2_ARG_CONV_EXCL="*"
+
+# Translate host mount path cleanly on Git Bash / MSYS2 / Cygwin
+MOUNT_DIR="$SCRIPT_DIR"
+case "$(uname -s)" in
+  MINGW*|MSYS*|CYGWIN*)
+    if command -v cygpath >/dev/null 2>&1; then
+      MOUNT_DIR="$(cygpath -w "$SCRIPT_DIR")"
+    fi
+    ;;
+esac
+
 if [[ "$REBUILD_IMAGE" -eq 1 ]] || ! docker image inspect "$IMAGE_NAME" >/dev/null 2>&1; then
   echo "==> Building Docker image $IMAGE_NAME..."
-  docker build -t "$IMAGE_NAME" "$SCRIPT_DIR"
+  docker build -t "$IMAGE_NAME" "$MOUNT_DIR"
 fi
 
 # Run as current UID:GID on Linux so generated files in exports/ are owned by the host user
@@ -72,6 +86,6 @@ mkdir -p "$SCRIPT_DIR/exports"
 echo "==> Running containerized CAD build..."
 docker run --rm \
   "${USER_FLAGS[@]}" \
-  -v "$SCRIPT_DIR:/work" \
+  -v "$MOUNT_DIR:/work" \
   "$IMAGE_NAME" \
   "${FORWARD_ARGS[@]}"

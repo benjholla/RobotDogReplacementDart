@@ -12,7 +12,12 @@ import matplotlib.pyplot as plt
 from mpl_toolkits.mplot3d.art3d import Poly3DCollection
 from PIL import Image
 
-ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+if os.environ.get("DART_WORK_DIR"):
+    ROOT = os.path.abspath(os.environ["DART_WORK_DIR"])
+elif os.path.exists("/work/cad/robot_dog_dart.scad"):
+    ROOT = "/work"
+else:
+    ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 EXPORTS = os.path.join(ROOT, "exports")
 RENDERS = os.path.join(ROOT, "renders")
 os.makedirs(RENDERS, exist_ok=True)

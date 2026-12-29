@@ -19,7 +19,12 @@ RUN apt-get update -qq && \
     fc-cache -f && \
     rm -rf /var/lib/apt/lists/*
 
+# Bake build/verify scripts directly into the image so the entrypoint never
+# depends on host mount permissions or Windows/Git Bash path translation quirks
+COPY scripts/ /opt/dart-builder/scripts/
+RUN sed -i 's/\r$//' /opt/dart-builder/scripts/*.sh && \
+    chmod +x /opt/dart-builder/scripts/*.sh
+
 WORKDIR /work
 
-# Invoke via bash so execute-bit differences on Windows volume mounts never fail
-ENTRYPOINT ["bash", "/work/scripts/build_models.sh"]
+ENTRYPOINT ["bash", "/opt/dart-builder/scripts/build_models.sh"]

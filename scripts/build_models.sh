@@ -1,7 +1,20 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+# When running inside Docker (/opt/dart-builder/scripts), operate on mounted /work;
+# when running natively from the repo, operate on the repo root.
+if [[ -n "${DART_WORK_DIR:-}" ]]; then
+  ROOT_DIR="$DART_WORK_DIR"
+elif [[ -f "/work/cad/robot_dog_dart.scad" ]]; then
+  ROOT_DIR="/work"
+elif [[ -f "$SCRIPT_DIR/../cad/robot_dog_dart.scad" ]]; then
+  ROOT_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
+else
+  ROOT_DIR="$(pwd)"
+fi
+
 SCAD_FILE="$ROOT_DIR/cad/robot_dog_dart.scad"
 OUT_DIR="$ROOT_DIR/exports"
 
@@ -69,6 +82,12 @@ while [[ $# -gt 0 ]]; do
       ;;
   esac
 done
+
+if [[ ! -f "$SCAD_FILE" ]]; then
+  echo "Error: Could not find CAD source at: $SCAD_FILE" >&2
+  echo "Make sure the repository root is mounted to /work (e.g. via ./build.sh or build.bat)." >&2
+  exit 1
+fi
 
 if [[ ${#SELECTED_PARTS[@]} -eq 0 ]]; then
   PARTS=("${ALL_PARTS[@]}")
@@ -138,9 +157,10 @@ if [[ "$DO_VERIFY" -eq 1 || "$DO_RENDER" -eq 1 ]]; then
   if ! "$PY_BIN" -c "import numpy" >/dev/null 2>&1 && [[ -x /usr/bin/python3 ]]; then
     PY_BIN="/usr/bin/python3"
   fi
+  VERIFY_SCRIPT="$SCRIPT_DIR/verify_and_render.py"
   if [[ "$DO_RENDER" -eq 1 ]]; then
-    "$PY_BIN" "$ROOT_DIR/scripts/verify_and_render.py"
+    DART_WORK_DIR="$ROOT_DIR" "$PY_BIN" "$VERIFY_SCRIPT"
   else
-    "$PY_BIN" "$ROOT_DIR/scripts/verify_and_render.py" --verify-only
+    DART_WORK_DIR="$ROOT_DIR" "$PY_BIN" "$VERIFY_SCRIPT" --verify-only
   fi
 fi
