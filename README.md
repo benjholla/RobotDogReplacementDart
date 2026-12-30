@@ -17,6 +17,9 @@ Parametric 3D-printable replacement dart for the **Tueesn Robot Dog** (Amazon: `
 ### Printable Variants
 ![Printable Variants Preview](renders/variants_preview.png)
 
+### Interactive Catch & Release Mechanism Diagnostic
+Open [`diagnostics/catch_mechanism.html`](diagnostics/catch_mechanism.html) directly in any browser (fully offline, zero dependencies) for an interactive cutaway and end-on cross-section of the spring-loaded sear catch, trigger release, and why flat-bottomed test prints slip when rotated to `0°`.
+
 ---
 
 ## Quick Start: Build the 3D Models (Docker)

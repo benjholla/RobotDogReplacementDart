@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tueesn Robot Dog Dart — Catch &amp; Release Mechanism Diagnostic</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --card-border: #e2e8f0;
+      --fg: #0f172a;
+      --muted: #475569;
+      --primary: #2563eb;
+      --primary-fg: #ffffff;
+      --secondary: #f1f5f9;
+      --secondary-fg: #0f172a;
+      --success: #16a34a;
+      --warning: #d97706;
+      --error: #dc2626;
+      --housing-fill: rgba(100, 116, 139, 0.14);
+      --housing-stroke: #64748b;
+      --dart-fill: #ea580c;
+      --dart-stroke: #9a3412;
+      --dart-dome: #ef4444;
+      --spring-stroke: #334155;
+      --sear-fill: #2563eb;
+      --cam-fill: #7c3aed;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #0f172a;
+        --card: #1e293b;
+        --card-border: #334155;
+        --fg: #f8fafc;
+        --muted: #94a3b8;
+        --primary: #3b82f6;
+        --primary-fg: #ffffff;
+        --secondary: #334155;
+        --secondary-fg: #f8fafc;
+        --success: #22c55e;
+        --warning: #f59e0b;
+        --error: #ef4444;
+        --housing-fill: rgba(148, 163, 184, 0.15);
+        --housing-stroke: #94a3b8;
+        --dart-stroke: #fdba74;
+        --spring-stroke: #cbd5e1;
+        --sear-fill: #60a5fa;
+        --cam-fill: #a78bfa;
+      }
+    }
+
+    :root[data-theme="dark"] {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-border: #334155;
+      --fg: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-fg: #ffffff;
+      --secondary: #334155;
+      --secondary-fg: #f8fafc;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --error: #ef4444;
+      --housing-fill: rgba(148, 163, 184, 0.15);
+      --housing-stroke: #94a3b8;
+      --dart-stroke: #fdba74;
+      --spring-stroke: #cbd5e1;
+      --sear-fill: #60a5fa;
+      --cam-fill: #a78bfa;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px 16px;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 920px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px 16px;
+      margin-bottom: 16px;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+    header p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 0.875rem;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 16px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--card-border);
+      font-size: 12px;
+    }
+
+    .btn-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    button {
+      font: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 7px;
+      border: 1px solid var(--card-border);
+      background: var(--secondary);
+      color: var(--secondary-fg);
+      cursor: pointer;
+      transition: opacity 0.15s ease, background-color 0.15s ease;
+    }
+    button:hover { opacity: 0.88; }
+    button.active, button.primary {
+      background: var(--primary);
+      color: var(--primary-fg);
+      border-color: transparent;
+    }
+
+    .slider-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+    }
+    .slider-wrap input[type="range"] {
+      width: 130px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .canvas-wrap {
+      width: 100%;
+      overflow-x: auto;
+      padding: 8px 0;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      min-width: 580px;
+      height: 310px;
+    }
+
+    .status-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 16px;
+      padding-top: 12px;
+      border-top: 1px solid var(--card-border);
+      font-size: 12px;
+    }
+    .status-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+    .muted { color: var(--muted); }
+
+    .notes {
+      margin-top: 16px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+    }
+    .note-card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .note-card h2 {
+      margin: 0 0 6px;
+      font-size: 0.875rem;
+      font-weight: 700;
+    }
+    .note-card p {
+      margin: 0;
+      font-size: 0.8125rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Tueesn Robot Dog Dart — Catch &amp; Release Diagnostic</h1>
+        <p>Interactive cutaway &amp; axial cross-section comparing <code>fit_test_single</code> (0.35 mm flat bottom) vs. <code>full_exact</code> (360° round).</p>
+      </div>
+      <button id="btnTheme" type="button" title="Toggle light/dark theme">Toggle Theme</button>
+    </header>
+
+    <div class="card">
+      <div class="controls">
+        <div class="btn-group">
+          <button id="btnFlat" type="button">fit_test (Flat)</button>
+          <button id="btnRound" type="button">full_exact (360°)</button>
+        </div>
+
+        <label class="slider-wrap">
+          <span>Rotate dart</span>
+          <input id="rotSlider" type="range" min="0" max="360" step="1" value="0" />
+          <span id="rotVal" class="mono" style="color: var(--fg); width: 34px; text-align: right;">0°</span>
+        </label>
+
+        <div class="btn-group">
+          <button id="btnLoad" type="button" class="primary">Load</button>
+          <button id="btnFire" type="button">Trigger Release</button>
+        </div>
+      </div>
+
+      <div class="canvas-wrap">
+        <canvas id="simCanvas"></canvas>
+      </div>
+
+      <div class="status-bar">
+        <div class="status-left">
+          <span id="statusBadge" class="badge"></span>
+          <span id="statusDesc" class="muted"></span>
+        </div>
+        <div class="mono muted">
+          Catch overlap: <strong id="overlapReadout" style="color: var(--fg);"></strong>
+        </div>
+      </div>
+    </div>
+
+    <section class="notes">
+      <div class="note-card">
+        <h2>1. Loading &amp; Catching</h2>
+        <p>Pushing the dart tail-first compresses the launch spring while the hemispherical tail cams the spring-loaded sear pawl downward. Once the <code>2.70 mm</code> groove aligns, the sear snaps upward behind the sharp <code>90°</code> catch shoulder (<code>12.6 mm</code> from tail tip).</p>
+      </div>
+      <div class="note-card">
+        <h2>2. Trigger Release (Fire)</h2>
+        <p>When firing, a small geared cam (or turret push-bar) rotates against the rear lever arm of the sear, pulling the catch tooth out of the groove. The compressed spring launches the dart cleanly past the <code>2.20 mm</code> conical ramp.</p>
+      </div>
+      <div class="note-card">
+        <h2>3. Why <code>fit_test_single</code> Slipped at 0°</h2>
+        <p>Shaving <code>0.35 mm</code> off the bottom reduces the outer radius on that side from <code>2.125 mm</code> to <code>1.775 mm</code>, and PETG bridging across the underside of the groove adds slight droop. Facing the sear at <code>0°</code>, the reduced step slips free; rotating to <code>90°–270°</code> restores the full round lip.</p>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('simCanvas');
+    const ctx = canvas.getContext('2d');
+    const btnFlat = document.getElementById('btnFlat');
+    const btnRound = document.getElementById('btnRound');
+    const btnTheme = document.getElementById('btnTheme');
+    const rotSlider = document.getElementById('rotSlider');
+    const rotVal = document.getElementById('rotVal');
+    const btnLoad = document.getElementById('btnLoad');
+    const btnFire = document.getElementById('btnFire');
+    const statusBadge = document.getElementById('statusBadge');
+    const statusDesc = document.getElementById('statusDesc');
+    const overlapReadout = document.getElementById('overlapReadout');
+
+    // Mechanical model parameters (mm, matching v2 calibrated CAD)
+    const TAIL_R = 2.125;       // Ø4.25 mm
+    const GROOVE_R = 1.25;      // Ø2.50 mm
+    const BED_FLAT = 0.35;      // shaved flat on fit_test_single
+    const BRIDGE_SAG = 0.18;    // typical PETG bridge droop on underside of 2.7mm groove
+    const SEAR_TIP_R = 1.48;    // sear nose resting radius from dart centerline
+    const MIN_HOLD_OVERLAP = 0.45;
+
+    const state = {
+      mode: 'flat',         // 'flat' (fit_test_single) or 'round' (full_exact)
+      rotDeg: 0,            // 0° = flat side directly facing the sear pawl at bottom
+      phase: 'loading',     // 'idle', 'loading', 'latched', 'loaded_slip', 'firing'
+      dartX: 0.78,          // 0 = fully seated in chamber; 1 = unloaded / fired out
+      camAngle: 0,          // 0 = rest, 1 = cam pushing sear down to release
+      animStart: 0,
+      animFromX: 0.78,
+    };
+
+    function getTheme() {
+      const cs = getComputedStyle(document.documentElement);
+      const get = (v) => cs.getPropertyValue(v).trim();
+      return {
+        fg: get('--fg'),
+        muted: get('--muted'),
+        border: get('--card-border'),
+        card: get('--card'),
+        primary: get('--primary'),
+        success: get('--success'),
+        warning: get('--warning'),
+        error: get('--error'),
+        housingFill: get('--housing-fill'),
+        housingStroke: get('--housing-stroke'),
+        dartFill: get('--dart-fill'),
+        dartStroke: get('--dart-stroke'),
+        dartDome: get('--dart-dome'),
+        springStroke: get('--spring-stroke'),
+        searFill: get('--sear-fill'),
+        camFill: get('--cam-fill'),
+      };
+    }
+
+    function tailOuterR(alphaRad, mode) {
+      if (mode === 'round') return TAIL_R;
+      const flatDist = TAIL_R - BED_FLAT;
+      const c = Math.cos(alphaRad);
+      if (c > 0) return Math.min(TAIL_R, flatDist / c);
+      return TAIL_R;
+    }
+
+    function grooveBottomR(rotDeg, mode) {
+      if (mode === 'round') return GROOVE_R;
+      const rad = (rotDeg * Math.PI) / 180;
+      const align = Math.max(0, Math.cos(rad));
+      return GROOVE_R + BRIDGE_SAG * Math.pow(align, 3);
+    }
+
+    function catchOverlapMm(rotDeg, mode) {
+      const rad = (rotDeg * Math.PI) / 180;
+      const outerAtSear = tailOuterR(rad, mode);
+      const effGroove = grooveBottomR(rotDeg, mode);
+      const searR = Math.max(SEAR_TIP_R, effGroove);
+      return Math.max(0, outerAtSear - searR);
+    }
+
+    function willCatch() {
+      return catchOverlapMm(state.rotDeg, state.mode) >= MIN_HOLD_OVERLAP;
+    }
+
+    function updateButtons() {
+      btnFlat.classList.toggle('active', state.mode === 'flat');
+      btnRound.classList.toggle('active', state.mode === 'round');
+    }
+
+    function updateStatus() {
+      const t = getTheme();
+      const ov = catchOverlapMm(state.rotDeg, state.mode);
+      overlapReadout.textContent = ov.toFixed(2) + ' mm';
+
+      let label = 'READY';
+      let desc = '';
+      let bg = 'rgba(100,116,139,0.16)';
+      let fg = t.fg;
+
+      if (state.phase === 'latched') {
+        label = 'LATCHED';
+        desc = state.mode === 'round'
+          ? 'Full 360° rim locks behind sear at every rotation angle.'
+          : 'Round side faces sear — catches cleanly until rotated back near 0°.';
+        bg = 'rgba(22,163,74,0.16)';
+        fg = t.success;
+      } else if (state.phase === 'loaded_slip') {
+        label = 'SLIPS OUT';
+        desc = 'Flat bed side + groove bridge sag reduces step below latch threshold — spring pushes dart back out.';
+        bg = 'rgba(220,38,38,0.16)';
+        fg = t.error;
+      } else if (state.phase === 'firing') {
+        label = 'RELEASE / FIRE';
+        desc = 'Motor cam pushes sear lever down out of the groove; compressed spring launches the dart.';
+        bg = 'rgba(37,99,235,0.16)';
+        fg = t.primary;
+      } else if (state.phase === 'loading') {
+        label = 'LOADING';
+        desc = 'Rounded tail pushes sear down while compressing the launch spring.';
+        bg = 'rgba(217,119,6,0.16)';
+        fg = t.warning;
+      }
+
+      statusBadge.textContent = label;
+      statusBadge.style.backgroundColor = bg;
+      statusBadge.style.color = fg;
+      statusDesc.textContent = desc;
+    }
+
+    function triggerLoad() {
+      state.phase = 'loading';
+      state.camAngle = 0;
+      state.animFromX = 0.78;
+      state.dartX = 0.78;
+      state.animStart = performance.now();
+      updateStatus();
+    }
+
+    function triggerFire() {
+      if (state.phase !== 'latched') {
+        if (willCatch()) {
+          state.dartX = 0.0;
+        } else {
+          triggerLoad();
+          return;
+        }
+      }
+      state.phase = 'firing';
+      state.animStart = performance.now();
+      state.animFromX = state.dartX;
+      updateStatus();
+    }
+
+    function reevaluateHold() {
+      if (state.phase === 'latched' && !willCatch()) {
+        state.phase = 'loaded_slip';
+        state.animStart = performance.now();
+        state.animFromX = state.dartX;
+      } else if ((state.phase === 'loaded_slip' || state.phase === 'idle') && willCatch()) {
+        state.phase = 'loading';
+        state.animStart = performance.now();
+        state.animFromX = 0.55;
+        state.dartX = 0.55;
+      }
+      updateStatus();
+    }
+
+    btnFlat.addEventListener('click', () => {
+      state.mode = 'flat';
+      updateButtons();
+      reevaluateHold();
+    });
+
+    btnRound.addEventListener('click', () => {
+      state.mode = 'round';
+      updateButtons();
+      reevaluateHold();
+    });
+
+    rotSlider.addEventListener('input', () => {
+      state.rotDeg = Number(rotSlider.value);
+      rotVal.textContent = state.rotDeg + '°';
+      reevaluateHold();
+    });
+
+    btnLoad.addEventListener('click', triggerLoad);
+    btnFire.addEventListener('click', triggerFire);
+
+    btnTheme.addEventListener('click', () => {
+      const root = document.documentElement;
+      const cur = root.getAttribute('data-theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      const isDark = cur ? cur === 'dark' : prefersDark;
+      root.setAttribute('data-theme', isDark ? 'light' : 'dark');
+      updateStatus();
+      draw();
+    });
+
+    function drawSpring(x0, x1, y, amp, coils, color) {
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2.2;
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      ctx.moveTo(x0, y);
+      const pad = 6;
+      const span = Math.max(12, x1 - x0 - pad * 2);
+      ctx.lineTo(x0 + pad, y);
+      for (let i = 0; i < coils; i++) {
+        const px1 = x0 + pad + ((i + 0.25) / coils) * span;
+        const px2 = x0 + pad + ((i + 0.75) / coils) * span;
+        ctx.lineTo(px1, y - amp);
+        ctx.lineTo(px2, y + amp);
+      }
+      ctx.lineTo(x1 - pad, y);
+      ctx.lineTo(x1, y);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawSideCutaway(x0, y0, w, h, t) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(x0, y0, w, h);
+      ctx.clip();
+
+      const cy = y0 + h * 0.43;
+      const pxPerMm = Math.min((w - 30) / 96, 5.4);
+
+      const springWallX = x0 + 18;
+      const seatedTailX = springWallX + 14 * pxPerMm;
+      const muzzleX = seatedTailX + 52.2 * pxPerMm;
+      const barrelInnerR = 2.55 * pxPerMm;
+      const wallT = 6;
+
+      const travelMm = 36;
+      const dartTailX = seatedTailX + state.dartX * travelMm * pxPerMm;
+
+      ctx.fillStyle = t.fg;
+      ctx.font = '600 12px system-ui, -apple-system, sans-serif';
+      ctx.fillText('Side Cutaway — Chamber, Launch Spring & Sear', x0 + 6, y0 + 16);
+
+      const searX = seatedTailX + 13.8 * pxPerMm;
+      const searWinL = searX - 16;
+      const searWinR = searX + 18;
+
+      ctx.fillStyle = t.housingFill;
+      ctx.strokeStyle = t.housingStroke;
+      ctx.lineWidth = 1.5;
+
+      ctx.beginPath();
+      ctx.moveTo(muzzleX, cy - barrelInnerR);
+      ctx.lineTo(springWallX, cy - barrelInnerR);
+      ctx.lineTo(springWallX, cy + barrelInnerR);
+      ctx.lineTo(searWinL, cy + barrelInnerR);
+      ctx.lineTo(searWinL, cy + barrelInnerR + wallT);
+      ctx.lineTo(springWallX - wallT, cy + barrelInnerR + wallT);
+      ctx.lineTo(springWallX - wallT, cy - barrelInnerR - wallT);
+      ctx.lineTo(muzzleX, cy - barrelInnerR - wallT);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillRect(searWinR, cy + barrelInnerR, Math.max(8, muzzleX - searWinR), wallT);
+      ctx.strokeRect(searWinR, cy + barrelInnerR, Math.max(8, muzzleX - searWinR), wallT);
+
+      const springRestX = seatedTailX + 22 * pxPerMm;
+      const plungerX = Math.min(dartTailX, springRestX);
+      drawSpring(springWallX + 1, plungerX - 4, cy, barrelInnerR * 0.72, 9, t.springStroke);
+      ctx.fillStyle = t.housingStroke;
+      ctx.fillRect(plungerX - 5, cy - barrelInnerR + 2, 5, barrelInnerR * 2 - 4);
+
+      const rad = (state.rotDeg * Math.PI) / 180;
+      const rBotTail = tailOuterR(rad, state.mode) * pxPerMm;
+      const rTopTail = tailOuterR(rad + Math.PI, state.mode) * pxPerMm;
+      const rBotGroove = grooveBottomR(state.rotDeg, state.mode) * pxPerMm;
+      const rTopGroove = grooveBottomR(state.rotDeg + 180, state.mode) * pxPerMm;
+
+      const sTail = 12.6 * pxPerMm;
+      const sGroove = 15.3 * pxPerMm;
+      const sRamp = 17.5 * pxPerMm;
+      const sCollar = 52.2 * pxPerMm;
+      const sDome = 62.7 * pxPerMm;
+      const sTip = 70.8 * pxPerMm;
+      const rCollar = 3.0 * pxPerMm;
+      const rDome = 5.6 * pxPerMm;
+
+      ctx.fillStyle = t.dartFill;
+      ctx.strokeStyle = t.dartStroke;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(dartTailX, cy);
+      ctx.quadraticCurveTo(dartTailX, cy - rTopTail, dartTailX + 2.1 * pxPerMm, cy - rTopTail);
+      ctx.lineTo(dartTailX + sTail, cy - rTopTail);
+      ctx.lineTo(dartTailX + sTail, cy - rTopGroove);
+      ctx.lineTo(dartTailX + sGroove, cy - rTopGroove);
+      ctx.lineTo(dartTailX + sRamp, cy - rTopTail);
+      ctx.lineTo(dartTailX + sCollar, cy - rTopTail);
+      ctx.lineTo(dartTailX + sCollar + 1, cy - rCollar);
+      ctx.lineTo(dartTailX + sDome, cy - rCollar);
+      ctx.lineTo(dartTailX + sDome, cy + rCollar);
+      ctx.lineTo(dartTailX + sCollar + 1, cy + rCollar);
+      ctx.lineTo(dartTailX + sCollar, cy + rBotTail);
+      ctx.lineTo(dartTailX + sRamp, cy + rBotTail);
+      ctx.lineTo(dartTailX + sGroove, cy + rBotGroove);
+      ctx.lineTo(dartTailX + sTail, cy + rBotGroove);
+      ctx.lineTo(dartTailX + sTail, cy + rBotTail);
+      ctx.lineTo(dartTailX + 2.1 * pxPerMm, cy + rBotTail);
+      ctx.quadraticCurveTo(dartTailX, cy + rBotTail, dartTailX, cy);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      if (state.mode === 'flat' && Math.cos(rad) > 0.45) {
+        ctx.strokeStyle = t.error;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(dartTailX + 2.1 * pxPerMm, cy + rBotTail);
+        ctx.lineTo(dartTailX + sTail, cy + rBotTail);
+        ctx.stroke();
+      }
+
+      ctx.fillStyle = t.dartDome;
+      ctx.beginPath();
+      ctx.moveTo(dartTailX + sDome, cy - rDome);
+      ctx.ellipse(dartTailX + sDome, cy, sTip - sDome, rDome, 0, -Math.PI / 2, Math.PI / 2, false);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      const relSear = searX - dartTailX;
+      let dartSurfaceY = cy + barrelInnerR + 4;
+      if (relSear >= 0 && relSear <= sCollar) {
+        if (relSear < 2.1 * pxPerMm) {
+          const u = relSear / (2.1 * pxPerMm);
+          dartSurfaceY = cy + rBotTail * Math.sqrt(Math.max(0, 1 - (1 - u) * (1 - u)));
+        } else if (relSear <= sTail) {
+          dartSurfaceY = cy + rBotTail;
+        } else if (relSear <= sGroove) {
+          dartSurfaceY = cy + rBotGroove;
+        } else if (relSear <= sRamp) {
+          const f = (relSear - sGroove) / (sRamp - sGroove);
+          dartSurfaceY = cy + rBotGroove + f * (rBotTail - rBotGroove);
+        } else {
+          dartSurfaceY = cy + rBotTail;
+        }
+      }
+
+      const searRestTipY = cy + SEAR_TIP_R * pxPerMm;
+      const camDropPx = state.camAngle * 14;
+      const searTipY = Math.max(searRestTipY, dartSurfaceY + 0.5) + camDropPx;
+
+      const pivotX = searX + 34;
+      const pivotY = cy + barrelInnerR + 22;
+      const tipX = searX;
+
+      ctx.save();
+      ctx.fillStyle = t.searFill;
+      ctx.strokeStyle = t.fg;
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(tipX - 4, searTipY);
+      ctx.lineTo(tipX + 4, searTipY);
+      ctx.lineTo(tipX + 9, searTipY + 10);
+      ctx.lineTo(pivotX + 26, pivotY + (searTipY - searRestTipY) * -0.4 + 4);
+      ctx.lineTo(pivotX + 26, pivotY + (searTipY - searRestTipY) * -0.4 + 12);
+      ctx.lineTo(tipX - 5, searTipY + 16);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = t.fg;
+      ctx.beginPath();
+      ctx.arc(pivotX, pivotY + 6, 3.2, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Vertical sear return spring
+      ctx.strokeStyle = t.muted;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      const sy0 = searTipY + 16;
+      const sy1 = y0 + h - 32;
+      ctx.moveTo(tipX, sy0);
+      for (let i = 0; i < 4; i++) {
+        const yA = sy0 + ((i + 0.25) / 4) * (sy1 - sy0);
+        const yB = sy0 + ((i + 0.75) / 4) * (sy1 - sy0);
+        ctx.lineTo(tipX - 4, yA);
+        ctx.lineTo(tipX + 4, yB);
+      }
+      ctx.lineTo(tipX, sy1);
+      ctx.stroke();
+
+      // Release Motor Cam
+      const camX = pivotX + 22;
+      const camY = pivotY + 26;
+      ctx.fillStyle = state.camAngle > 0.1 ? t.primary : t.camFill;
+      ctx.beginPath();
+      const camRot = -Math.PI / 2 - state.camAngle * 1.1;
+      ctx.ellipse(camX, camY, 11, 7, camRot, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = t.card;
+      ctx.beginPath();
+      ctx.arc(camX, camY, 2.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      if (state.dartX < 0.45) {
+        const fx0 = dartTailX + 4;
+        const fx1 = dartTailX + 28;
+        const fy = cy - barrelInnerR - 16;
+        ctx.strokeStyle = t.warning;
+        ctx.fillStyle = t.warning;
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(fx0, fy);
+        ctx.lineTo(fx1, fy);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(fx1, fy);
+        ctx.lineTo(fx1 - 6, fy - 4);
+        ctx.lineTo(fx1 - 6, fy + 4);
+        ctx.closePath();
+        ctx.fill();
+        ctx.font = '600 12px system-ui, sans-serif';
+        ctx.fillText('Spring push →', fx0, fy - 6);
+      }
+
+      ctx.fillStyle = t.muted;
+      ctx.font = '12px system-ui, sans-serif';
+      ctx.fillText('Launch spring', springWallX - 2, cy + barrelInnerR + 22);
+      ctx.fillText('Sear pawl', tipX - 28, y0 + h - 12);
+      ctx.fillText('Trigger cam', camX - 18, y0 + h - 12);
+      ctx.fillText('90° catch lip', seatedTailX + sTail - 26, cy - barrelInnerR - 30);
+
+      ctx.strokeStyle = t.muted;
+      ctx.lineWidth = 1;
+      ctx.setLineDash([2, 2]);
+      ctx.beginPath();
+      ctx.moveTo(seatedTailX + sTail, cy - barrelInnerR - 25);
+      ctx.lineTo(dartTailX + sTail, cy - rTopTail - 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.restore();
+    }
+
+    function drawCrossSection(x0, y0, w, h, t) {
+      ctx.save();
+      const cx = x0 + w * 0.5;
+      const cy = y0 + h * 0.48;
+      const scale = Math.min(w, h - 55) / 7.2;
+
+      ctx.strokeStyle = t.border;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(x0, y0 + 8);
+      ctx.lineTo(x0, y0 + h - 8);
+      ctx.stroke();
+
+      ctx.fillStyle = t.fg;
+      ctx.font = '600 12px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('End View at 90° Catch Face', cx, y0 + 16);
+
+      ctx.strokeStyle = t.housingStroke;
+      ctx.lineWidth = 1.4;
+      ctx.setLineDash([4, 3]);
+      ctx.beginPath();
+      ctx.arc(cx, cy, 2.35 * scale, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      const rad = (state.rotDeg * Math.PI) / 180;
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(rad);
+
+      ctx.fillStyle = 'rgba(234, 88, 12, 0.28)';
+      ctx.strokeStyle = t.dartFill;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      if (state.mode === 'round') {
+        ctx.arc(0, 0, TAIL_R * scale, 0, Math.PI * 2);
+      } else {
+        const yFlat = (TAIL_R - BED_FLAT) * scale;
+        const halfChord = Math.sqrt(Math.max(0, TAIL_R * TAIL_R - (TAIL_R - BED_FLAT) ** 2)) * scale;
+        const ang = Math.asin((TAIL_R - BED_FLAT) / TAIL_R);
+        ctx.arc(0, 0, TAIL_R * scale, ang, Math.PI - ang, true);
+        ctx.lineTo(-halfChord, yFlat);
+        ctx.lineTo(halfChord, yFlat);
+        ctx.closePath();
+      }
+      ctx.fill();
+      ctx.stroke();
+
+      if (state.mode === 'flat') {
+        const yFlat = (TAIL_R - BED_FLAT) * scale;
+        const halfChord = Math.sqrt(Math.max(0, TAIL_R * TAIL_R - (TAIL_R - BED_FLAT) ** 2)) * scale;
+        ctx.strokeStyle = t.error;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(-halfChord, yFlat);
+        ctx.lineTo(halfChord, yFlat);
+        ctx.stroke();
+      }
+
+      ctx.fillStyle = t.card;
+      ctx.strokeStyle = t.dartStroke;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(0, 0, GROOVE_R * scale, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      if (state.mode === 'flat') {
+        ctx.fillStyle = 'rgba(220, 38, 38, 0.25)';
+        ctx.beginPath();
+        ctx.ellipse(0, GROOVE_R * scale, 0.75 * scale, BRIDGE_SAG * scale, 0, 0, Math.PI);
+        ctx.fill();
+      }
+
+      ctx.restore();
+
+      const effGroove = grooveBottomR(state.rotDeg, state.mode);
+      const searR = Math.max(SEAR_TIP_R, effGroove) + state.camAngle * 0.9;
+      const searY = cy + searR * scale;
+      const holds = willCatch() && state.camAngle < 0.2;
+
+      ctx.fillStyle = holds ? t.success : t.error;
+      ctx.strokeStyle = t.fg;
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(cx - 10, searY);
+      ctx.lineTo(cx + 10, searY);
+      ctx.lineTo(cx + 13, cy + 3.05 * scale);
+      ctx.lineTo(cx - 13, cy + 3.05 * scale);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      const outerAtSear = tailOuterR(rad, state.mode);
+      const ovMm = Math.max(0, outerAtSear - searR);
+      if (ovMm > 0.05) {
+        ctx.strokeStyle = holds ? t.success : t.error;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(cx + 16, searY);
+        ctx.lineTo(cx + 16, cy + outerAtSear * scale);
+        ctx.stroke();
+      }
+
+      ctx.fillStyle = holds ? t.success : t.error;
+      ctx.font = '600 12px system-ui, sans-serif';
+      ctx.fillText(
+        holds ? 'Sear locks on round lip' : 'Flat side slips past sear',
+        cx,
+        y0 + h - 12
+      );
+      ctx.textAlign = 'left';
+      ctx.restore();
+    }
+
+    function step(now) {
+      const dt = (now - state.animStart) / 1000;
+
+      if (state.phase === 'loading') {
+        const dur = 0.55;
+        const p = Math.min(1, dt / dur);
+        const ease = 1 - Math.pow(1 - p, 3);
+        state.dartX = state.animFromX * (1 - ease);
+        state.camAngle = 0;
+        if (p >= 1) {
+          state.dartX = 0;
+          if (willCatch()) {
+            state.phase = 'latched';
+          } else {
+            state.phase = 'loaded_slip';
+            state.animStart = now;
+            state.animFromX = 0;
+          }
+          updateStatus();
+        }
+      } else if (state.phase === 'loaded_slip') {
+        const dur = 0.5;
+        const p = Math.min(1, dt / dur);
+        const ease = 1 - Math.pow(1 - p, 2);
+        state.dartX = state.animFromX + (0.68 - state.animFromX) * ease;
+        state.camAngle = 0;
+      } else if (state.phase === 'firing') {
+        if (dt < 0.22) {
+          state.camAngle = Math.min(1, dt / 0.18);
+        } else {
+          state.camAngle = Math.max(0, 1 - (dt - 0.22) / 0.25);
+          const p = Math.min(1, (dt - 0.22) / 0.42);
+          state.dartX = state.animFromX + (1.28 - state.animFromX) * (p * p);
+        }
+      } else if (state.phase === 'latched') {
+        state.dartX = 0;
+        state.camAngle = 0;
+      }
+
+      draw();
+      requestAnimationFrame(step);
+    }
+
+    function draw() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const cssW = Math.max(580, canvas.clientWidth || 720);
+      const cssH = 310;
+      if (canvas.width !== Math.round(cssW * dpr) || canvas.height !== Math.round(cssH * dpr)) {
+        canvas.width = Math.round(cssW * dpr);
+        canvas.height = Math.round(cssH * dpr);
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, cssW, cssH);
+
+      const t = getTheme();
+      const splitX = Math.round(cssW * 0.65);
+      drawSideCutaway(0, 0, splitX, cssH, t);
+      drawCrossSection(splitX, 0, cssW - splitX, cssH, t);
+    }
+
+    updateButtons();
+    triggerLoad();
+    requestAnimationFrame(step);
+  </script>
+</body>
+</html>
