@@ -251,17 +251,118 @@ def plot_stl_3d(ax, tris, title, color="#4A90D9", elev=26, azim=-55):
     pts = tris.reshape(-1, 3)
     bmin, bmax = pts.min(axis=0), pts.max(axis=0)
     mid = (bmin + bmax) / 2.0
-    span = max(bmax - bmin) * 0.55
-    ax.set_xlim(mid[0] - span, mid[0] + span)
-    ax.set_ylim(mid[1] - span, mid[1] + span)
-    ax.set_zlim(mid[2] - span * 0.5, mid[2] + span * 0.5)
-    ax.set_box_aspect([1, 1, 0.5])
+    sz = bmax - bmin
+    if sz[2] > max(sz[0], sz[1]):
+        span = max(sz) * 0.58
+        ax.set_xlim(mid[0] - span, mid[0] + span)
+        ax.set_ylim(mid[1] - span, mid[1] + span)
+        ax.set_zlim(mid[2] - span, mid[2] + span)
+        ax.set_box_aspect([1, 1, 1])
+    else:
+        span = max(sz) * 0.55
+        ax.set_xlim(mid[0] - span, mid[0] + span)
+        ax.set_ylim(mid[1] - span, mid[1] + span)
+        ax.set_zlim(mid[2] - span * 0.5, mid[2] + span * 0.5)
+        ax.set_box_aspect([1, 1, 0.5])
     ax.view_init(elev=elev, azim=azim)
     ax.set_title(title, fontsize=10, fontweight="bold")
     ax.set_xlabel("X (mm)", fontsize=8)
     ax.set_ylabel("Y (mm)", fontsize=8)
     ax.set_zlabel("Z (mm)", fontsize=8)
     ax.tick_params(labelsize=7)
+
+
+def render_two_piece_assembly(shaft_tris, tip_tris, tip_exact_tris, out_path):
+    """Render axial cross-section cutaway and 3D preview of the 2-piece PETG + Pink TPU 90A dart."""
+    fig = plt.figure(figsize=(14, 8.2), dpi=160)
+
+    # Top panel: Detailed 2D axial cross-section of the PETG-to-TPU joint (x = 45..73 mm)
+    ax = fig.add_subplot(2, 1, 1)
+
+    xs_s, rs_s = extract_exact_profile(shaft_tris, z_center=2.125, n_samples=500)
+    mask_s = xs_s >= 44.0
+    ax.fill_between(xs_s[mask_s], -rs_s[mask_s], rs_s[mask_s],
+                    color="#D6EAF8", edgecolor="#1B4F72", linewidth=1.6,
+                    label="PETG Shaft (2pc_shaft: Ø4.25 shaft, Ø3.40 stem, Ø4.00 barbs)")
+
+    z0 = 52.2
+    c_r, d_r = 3.00, 5.60
+    c_len, d_len = 10.5, 8.1
+    flare_h = d_r - c_r
+    h_tot = c_len + d_len
+    b_r, bp_r, entry_r, cav_r = 1.675, 1.975, 2.125, 2.25
+    t_vals = np.linspace(0, np.pi / 2, 40)
+    dome_z = (c_len + flare_h) + (h_tot - (c_len + flare_h)) * np.sin(t_vals)
+    dome_r = d_r * np.cos(t_vals)
+
+    outer_pts = [(entry_r, 0.0), (c_r - 0.25, 0.0), (c_r, 0.25), (c_r, c_len)]
+    outer_pts += [(float(rr), float(zz)) for rr, zz in zip(dome_r, dome_z)]
+    inner_pts = [
+        (0.0, 15.65), (cav_r, 13.40), (cav_r, 11.60), (b_r, 11.00),
+        (b_r, 7.85), (bp_r, 7.10), (bp_r, 6.55), (b_r, 6.10),
+        (b_r, 4.10), (bp_r, 3.35), (bp_r, 2.80), (b_r, 2.35), (b_r, 0.50), (entry_r, 0.0),
+    ]
+    wall_poly = outer_pts + inner_pts
+    px_up = [z0 + zz for _, zz in wall_poly]
+    py_up = [rr for rr, _ in wall_poly]
+    py_dn = [-rr for rr, _ in wall_poly]
+
+    ax.fill(px_up, py_up, color="#F9A8D4", alpha=0.82, edgecolor="#BE185D", linewidth=1.6,
+            label="Pink TPU 90A Tip (2pc_tip: 45° support-free flare + Ø4.5 air cushion)")
+    ax.fill(px_up, py_dn, color="#F9A8D4", alpha=0.82, edgecolor="#BE185D", linewidth=1.6)
+
+    t_ex = np.linspace(0, np.pi / 2, 40)
+    ex_z = z0 + c_len + d_len * np.sin(t_ex)
+    ex_r = d_r * np.cos(t_ex)
+    ax.plot(np.concatenate([[z0 + c_len], ex_z]), np.concatenate([[c_r], ex_r]),
+            linestyle="--", color="#831843", linewidth=1.1, alpha=0.75, label="2pc_tip_exact (OEM 90° dome back)")
+    ax.plot(np.concatenate([[z0 + c_len], ex_z]), np.concatenate([[-c_r], -ex_r]),
+            linestyle="--", color="#831843", linewidth=1.1, alpha=0.75)
+
+    ax.axhline(0, color="#7F8C8D", linestyle=":", linewidth=0.8)
+
+    # Clean, well-spaced engineering callouts (top & bottom balanced)
+    ax.annotate("Positive axial stop\n(z = 52.2 mm)", xy=(52.2, 2.12), xytext=(47.5, 5.6),
+                ha="center", fontsize=8.5, fontweight="bold", color="#1B4F72",
+                arrowprops=dict(arrowstyle="->", color="#1B4F72", lw=1.0))
+    ax.annotate("Dual Ø4.00 mm retention barbs\n(snap into Ø3.95 mm TPU pockets)", xy=(55.3, 2.00), xytext=(56.5, 7.2),
+                ha="center", fontsize=8.5, fontweight="bold", color="#117864",
+                arrowprops=dict(arrowstyle="->", color="#117864", lw=1.0))
+    ax.annotate("", xy=(59.0, 2.00), xytext=(57.4, 6.7),
+                arrowprops=dict(arrowstyle="->", color="#117864", lw=1.0))
+    ax.annotate("45° support-free flare\n(zero TPU supports)", xy=(63.9, 4.3), xytext=(66.5, 7.5),
+                ha="center", fontsize=8.5, fontweight="bold", color="#BE185D",
+                arrowprops=dict(arrowstyle="->", color="#BE185D", lw=1.0))
+    ax.annotate("Collar wall: 1.03–1.33 mm\n(3 walls TPU 90A)", xy=(57.3, -2.5), xytext=(52.0, -7.2),
+                ha="center", fontsize=8.5, fontweight="bold", color="#BE185D",
+                arrowprops=dict(arrowstyle="->", color="#BE185D", lw=1.0))
+    ax.annotate("45° air-cushion cavity\n(Ø4.5 mm, squishy impact)", xy=(65.4, -1.6), xytext=(69.0, -7.2),
+                ha="center", fontsize=8.5, fontweight="bold", color="#9D174D",
+                arrowprops=dict(arrowstyle="->", color="#9D174D", lw=1.0))
+
+    ax.set_aspect("equal")
+    ax.set_xlim(43.5, 74.5)
+    ax.set_ylim(-9.6, 10.2)
+    ax.set_xlabel("Axial Position from Tail Tip (mm)")
+    ax.set_ylabel("Radius (mm)")
+    ax.set_title("2-Piece Assembly Cross-Section: Rigid PETG Shaft + Soft Pink TPU 90A Mushroom Tip (Assembled = 70.8 mm)", fontsize=11, fontweight="bold")
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.20), ncol=2, fontsize=8.5, framealpha=0.95)
+    ax.grid(True, linestyle=":", alpha=0.35)
+
+    # Bottom panels: 3D shaded renders of the 3 standalone 2-piece exports
+    ax1 = fig.add_subplot(2, 3, 4, projection="3d")
+    plot_stl_3d(ax1, shaft_tris, "2pc_shaft (PETG, Horizontal)", color="#2E86C1", elev=22, azim=-55)
+
+    ax2 = fig.add_subplot(2, 3, 5, projection="3d")
+    plot_stl_3d(ax2, tip_tris, "2pc_tip (Pink TPU 90A, Support-Free)", color="#EC4899", elev=20, azim=-50)
+
+    if tip_exact_tris is not None:
+        ax3 = fig.add_subplot(2, 3, 6, projection="3d")
+        plot_stl_3d(ax3, tip_exact_tris, "2pc_tip_exact (Pink TPU 90A, 90° Back)", color="#DB2777", elev=20, azim=-50)
+
+    plt.tight_layout()
+    plt.savefig(out_path, dpi=160, bbox_inches="tight")
+    plt.close(fig)
 
 
 def main():
@@ -272,17 +373,20 @@ def main():
     args = parser.parse_args()
 
     variants = [
-        ("fit_test_pack", "Support-Free Fit Test Pack (4.15 / 4.25 / 4.35 mm)", "#E67E22"),
-        ("full_exact", "Full 1-Piece Exact OEM Profile (Horizontal)", "#2E86C1"),
+        ("2pc_shaft", "2-Piece PETG Shaft (Dual Retention Barbs)", "#2E86C1"),
+        ("2pc_tip", "2-Piece Pink TPU 90A Tip (Support-Free)", "#EC4899"),
+        ("2pc_tip_exact", "2-Piece Pink TPU 90A Tip (OEM 90° Back)", "#DB2777"),
+        ("full_exact", "Full 1-Piece Exact OEM Profile (Horizontal)", "#1F618D"),
         ("full_split_halves", "Support-Free Lengthwise Split Halves", "#28B463"),
-        ("fit_test_single", "Single Support-Free Proof-of-Concept Dart (4.25 mm)", "#8E44AD"),
+        ("fit_test_single", "Single Support-Free Fit-Test Dart (4.25 mm)", "#8E44AD"),
+        ("fit_test_pack", "Support-Free Fit Test Pack (4.15 / 4.25 / 4.35 mm)", "#E67E22"),
     ]
 
     meshes = {}
     available = []
     any_error = False
-    print(f"{'Variant':<20} | {'Tris':>7} | {'Size X×Y×Z (mm)':<22} | {'Zmin':>6} | {'Vol(mm³)':>8} | {'PLA(g)':>6} | {'Manifold'}")
-    print("-" * 98)
+    print(f"{'Variant':<20} | {'Tris':>7} | {'Size X×Y×Z (mm)':<22} | {'Zmin':>6} | {'Vol(mm³)':>8} | {'Mass(g)':>7} | {'Manifold'}")
+    print("-" * 99)
     for key, title, col in variants:
         stl_path = os.path.join(EXPORTS, f"robot_dog_dart_{key}.stl")
         if not os.path.exists(stl_path):
@@ -296,7 +400,7 @@ def main():
         if not is_ok:
             any_error = True
         ok = "OK" if is_ok else f"ERR({info['non_manifold_edges']},{info['orientation_errors']})"
-        print(f"{key:<20} | {info['triangles']:>7} | {sz:<22} | {info['min'][2]:>6.3f} | {info['volume_mm3']:>8.1f} | {info['pla_mass_g']:>6.2f} | {ok}")
+        print(f"{key:<20} | {info['triangles']:>7} | {sz:<22} | {info['min'][2]:>6.3f} | {info['volume_mm3']:>8.1f} | {info['pla_mass_g']:>7.2f} | {ok}")
 
     if any_error:
         raise SystemExit("ERROR: One or more exported STL meshes failed manifold verification.")
@@ -315,10 +419,21 @@ def main():
         render_dimensioned_drawing(meshes["full_exact"], os.path.join(RENDERS, "dimensioned_profile.png"))
         print("Saved renders/dimensioned_profile.png")
 
-    # 3. 3D isometric preview grid
-    if available:
+    # 3. 2-Piece assembly cutaway & 3D renders
+    if "2pc_shaft" in meshes and "2pc_tip" in meshes:
+        render_two_piece_assembly(
+            meshes["2pc_shaft"],
+            meshes["2pc_tip"],
+            meshes.get("2pc_tip_exact"),
+            os.path.join(RENDERS, "two_piece_assembly.png"),
+        )
+        print("Saved renders/two_piece_assembly.png")
+
+    # 4. 1-piece 3D isometric preview grid
+    one_pc = [(k, t, c) for (k, t, c) in available if not k.startswith("2pc_")]
+    if one_pc:
         fig = plt.figure(figsize=(14, 9), dpi=150)
-        for idx, (key, title, col) in enumerate(available, start=1):
+        for idx, (key, title, col) in enumerate(one_pc, start=1):
             ax = fig.add_subplot(2, 2, idx, projection="3d")
             plot_stl_3d(ax, meshes[key], title, color=col, elev=30 if "pack" in key or "split" in key else 22, azim=-55)
         plt.tight_layout()

@@ -19,10 +19,13 @@ SCAD_FILE="$ROOT_DIR/cad/robot_dog_dart.scad"
 OUT_DIR="$ROOT_DIR/exports"
 
 ALL_PARTS=(
-  "fit_test_pack"
-  "fit_test_single"
+  "2pc_shaft"
+  "2pc_tip"
+  "2pc_tip_exact"
   "full_exact"
   "full_split_halves"
+  "fit_test_single"
+  "fit_test_pack"
 )
 
 SELECTED_PARTS=()
@@ -38,11 +41,12 @@ Exports Bambu-ready .3mf and compact Binary .stl models into exports/.
 
 Options:
   --part <name>     Build only one variant (repeatable). Choices:
-                      fit_test_pack, fit_test_single, full_exact, full_split_halves
+                      2pc_shaft, 2pc_tip, 2pc_tip_exact,
+                      full_exact, full_split_halves, fit_test_single, fit_test_pack
   --render          Also regenerate PNG preview/dimension plots in renders/
   --no-verify       Skip watertight/manifold STL verification
   -D key=value      Override any OpenSCAD parameter in cad/robot_dog_dart.scad
-                    (e.g., -D shaft_d=4.10 -D groove_d=2.20)
+                    (e.g., -D shaft_d=4.25 -D tip_bore_clearance=-0.05)
   -h, --help        Show this help message
 EOF
 }

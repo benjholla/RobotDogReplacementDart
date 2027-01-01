@@ -1,40 +1,38 @@
 // =============================================================================
-// Tueesn Robot Dog — Parametric Replacement Dart (Single-Material Proof of Concept)
+// Tueesn Robot Dog — Parametric Replacement Dart (1-Piece & 2-Piece Soft-Tip)
 // =============================================================================
-// Calibrated from metric tape-measure reference photos (parallax-adjusted).
-// Designed for FDM 3D printing on a Bambu Lab P2S (0.4 mm nozzle, 0.12-0.16 mm layers).
+// Calibrated from metric tape-measure photos + side-by-side printed fit-test
+// comparison (v2 verified working & test-fired on Bambu Lab P2S in PETG).
 //
 // IMPORTANT PRINT STRENGTH NOTE:
-// The catch groove neck is only ~2.3 mm in diameter. Printing the dart
-// HORIZONTALLY (shaft axis parallel to the build plate) runs filament strands
-// lengthwise through the catch neck for ~5-10x higher bending/snap strength
-// than vertical printing.
+// The catch groove neck is 2.50 mm in diameter. Printing shafts HORIZONTALLY
+// with 6+ wall loops runs continuous filament strands lengthwise through the
+// catch neck for ~5-10x higher bending/snap strength than vertical printing.
 //
 // Supported `part` modes (set via CLI `-D part="..."` or OpenSCAD Customizer):
-//   "full_exact"        - 1-piece exact OEM revolved profile, lying horizontal
-//                         (use Bambu Studio Tree/Snug supports)
-//   "full_split_halves" - 1-piece exact OEM profile split lengthwise into two
-//                         flat halves (ZERO supports, superglue together)
-//   "fit_test_single"   - Single support-free horizontal proof-of-concept dart
-//                         with flat bed-contact bottom & stop flange
-//   "fit_test_pack"     - 3-dart tolerance test plate (3.95 / 4.10 / 4.25 mm)
-//                         printed flat with ZERO supports to dial in barrel &
-//                         catch fit in ~12 minutes
-//   "vertical_exact"    - Exact OEM profile standing upright (nose down/tail up)
-//                         for inspection or resin/multi-material reference
+//   "2pc_shaft"         - 2-piece rigid PETG shaft with dual retention barbs
+//                         (horizontal, 360° round, sits directly on bed)
+//   "2pc_tip"           - 2-piece soft TPU 90A mushroom tip with 45° support-
+//                         free underside flare, barb pockets & cushion cavity
+//   "2pc_tip_exact"     - 2-piece soft TPU 90A tip with exact OEM 90° dome back
+//   "full_exact"        - 1-piece exact OEM profile, lying horizontal (supports)
+//   "full_split_halves" - 1-piece exact OEM profile split lengthwise (no supports)
+//   "fit_test_single"   - Single support-free flat-bottom fit-test dart
+//   "fit_test_pack"     - 3-dart tolerance plate (4.15 / 4.25 / 4.35 mm)
+//   "vertical_exact"    - Exact 1-piece OEM profile standing upright (reference)
 // =============================================================================
 
 /* [Output Variant] */
-part = "full_exact"; // ["full_exact", "full_split_halves", "fit_test_single", "fit_test_pack", "vertical_exact"]
+part = "full_exact"; // ["2pc_shaft", "2pc_tip", "2pc_tip_exact", "full_exact", "full_split_halves", "fit_test_single", "fit_test_pack", "vertical_exact"]
 
 /* [Critical Fit & Catch Dimensions (mm)] */
-// Main shaft outer diameter (slides inside launcher barrel; 4.25 mm confirmed smooth fit)
+// Main shaft outer diameter (slides inside launcher barrel; 4.25 mm verified smooth fit)
 shaft_d = 4.25;
 // Tail cylinder outer diameter (OEM matches shaft diameter)
 tail_d = 4.25;
-// Tail length from rounded rear tip to the 90-degree catch shoulder (v2 side-by-side calibrated)
+// Tail length from rounded rear tip to the 90-degree catch shoulder (v2 calibrated)
 tail_len = 12.6;
-// Catch groove neck diameter (v2 calibrated to OEM 2.50 mm; +28% bending strength over 2.30 mm)
+// Catch groove neck diameter (v2 calibrated to OEM 2.50 mm; verified catch & fire)
 groove_d = 2.50;
 // Catch groove flat axial length
 groove_len = 2.70;
@@ -44,7 +42,7 @@ ramp_len = 2.20;
 exposed_shaft_len = 34.7;
 
 /* [Front Collar & Mushroom Tip Dimensions (mm)] */
-// Front collar outer diameter (OEM red sleeve)
+// Front collar outer diameter (OEM soft sleeve)
 collar_d = 6.00;
 // Front collar axial length
 collar_len = 10.5;
@@ -53,12 +51,26 @@ dome_d = 11.2;
 // Mushroom bumper dome axial length (semi-ellipsoidal profile)
 dome_len = 8.1;
 
+/* [2-Piece PETG Shaft + TPU 90A Tip Joint (mm)] */
+// Mounting stem core outer diameter inside the TPU collar
+stem_d = 3.40;
+// Dual rounded retention barb outer diameter (interlocks into TPU pockets)
+stem_barb_d = 4.00;
+// Mounting stem length past the collar stop shoulder
+stem_len = 11.0;
+// Radial-equivalent diametral clearance on TPU bore (-0.05 mm = snug interference for TPU 90A)
+tip_bore_clearance = -0.05;
+// Add a support-free 45-deg internal air-cushion chamber inside the TPU dome for softer impacts
+tip_cushion_cavity = true;
+// Internal cushion chamber diameter (only used when tip_cushion_cavity = true)
+tip_cavity_d = 4.50;
+
 /* [Fine Details & Stress Relief (mm)] */
 // Tiny edge break on the outer rim of the 90-deg catch lip (prevents print burr)
 catch_outer_chamfer = 0.12;
 // Generous root fillet at the inner corner of the catch groove (reduces snap stress)
 groove_root_fillet = 0.35;
-// Rear bevel where the collar meets the shaft
+// Rear bevel where the collar meets the shaft (1-piece variants)
 collar_rear_bevel = 0.35;
 // Tiny rim rounding on the outer back edge of the mushroom dome
 dome_rim_radius = 0.25;
@@ -91,13 +103,13 @@ function dart_stations(
     t_len,                                                  // 1: catch shoulder
     t_len + g_len,                                          // 2: groove end / ramp start
     t_len + g_len + r_len,                                  // 3: ramp end / shaft start
-    t_len + g_len + r_len + s_len,                          // 4: collar start
-    t_len + g_len + r_len + s_len + c_len,                  // 5: dome back face
-    t_len + g_len + r_len + s_len + c_len + d_len           // 6: nose apex
+    t_len + g_len + r_len + s_len,                          // 4: collar start (52.2 mm)
+    t_len + g_len + r_len + s_len + c_len,                  // 5: dome back face (62.7 mm)
+    t_len + g_len + r_len + s_len + c_len + d_len           // 6: nose apex (70.8 mm)
 ];
 
 // =============================================================================
-// Build exact 2D half-profile (r >= 0, z from 0 to total_len) for rotate_extrude
+// Shared 2D arc helpers (strictly positive X for intermediate points; poles closed by caller)
 // =============================================================================
 function hemisphere_arc(r, z_center, n_steps = 12) = [
     for (i = [1 : n_steps])
@@ -105,15 +117,19 @@ function hemisphere_arc(r, z_center, n_steps = 12) = [
         [r * cos(a), z_center + r * sin(a)]
 ];
 
+function top_hemisphere_arc(r, z_center, n_steps = 12) = [
+    for (i = [1 : n_steps - 1])
+        let(a = 90 * i / n_steps)
+        [r * cos(a), z_center + r * sin(a)]
+];
+
 function semi_ellipse_arc(r_max, z_base, len, rim_r = 0.25, n_steps = 20) =
     concat(
-        // Outer back rim with small smooth rounding
         rim_r > 0 ? [
             [r_max - rim_r, z_base],
             [r_max - rim_r * (1 - cos(45)), z_base + rim_r * (1 - sin(45))],
             [r_max, z_base + rim_r]
         ] : [[r_max, z_base]],
-        // Semi-ellipse from back rim to nose apex (stop before x=0; closed by caller)
         [
             for (i = [1 : n_steps - 1])
                 let(
@@ -125,6 +141,50 @@ function semi_ellipse_arc(r_max, z_base, len, rim_r = 0.25, n_steps = 20) =
         ]
     );
 
+// =============================================================================
+// Common rear body profile: tail tip -> catch groove -> ramp -> straight shaft
+// =============================================================================
+function rear_body_points(
+    s_d = shaft_d,
+    t_d = tail_d,
+    g_d = groove_d,
+    t_len = tail_len,
+    g_len = groove_len,
+    r_len = ramp_len,
+    s_len = exposed_shaft_len
+) =
+    let(
+        s_r = s_d / 2,
+        t_r = t_d / 2,
+        g_r = g_d / 2,
+        st = dart_stations(t_len, g_len, r_len, s_len, collar_len, dome_len),
+        z_catch  = st[1],
+        z_ramp0  = st[2],
+        z_ramp1  = st[3],
+        z_collar = st[4],
+        ch       = min(catch_outer_chamfer, (t_r - g_r) * 0.3),
+        rf       = min(groove_root_fillet, (t_r - g_r) * 0.4, g_len * 0.25)
+    )
+    concat(
+        [[0, 0]],
+        hemisphere_arc(t_r, t_r, 12),
+        [
+            [t_r, z_catch - ch],
+            [t_r - ch, z_catch],
+            [g_r + rf, z_catch],
+            [g_r + rf * 0.293, z_catch + rf * 0.293],
+            [g_r, z_catch + rf],
+            [g_r, z_ramp0 - rf * 0.5],
+            [g_r + (s_r - g_r) * 0.08, z_ramp0 + r_len * 0.06],
+            [s_r - (s_r - g_r) * 0.08, z_ramp1 - r_len * 0.06],
+            [s_r, z_ramp1 + 0.15],
+            [s_r, z_collar]
+        ]
+    );
+
+// =============================================================================
+// 1-Piece Exact Profile (rear body + collar + semi-ellipsoidal mushroom dome)
+// =============================================================================
 function dart_profile_points(
     s_d = shaft_d,
     t_d = tail_d,
@@ -140,61 +200,146 @@ function dart_profile_points(
 ) =
     let(
         s_r = s_d / 2,
-        t_r = t_d / 2,
-        g_r = g_d / 2,
         c_r = c_d / 2,
         d_r = d_d / 2,
         st = dart_stations(t_len, g_len, r_len, s_len, c_len, d_len),
-        z_catch  = st[1],
-        z_ramp0  = st[2],
-        z_ramp1  = st[3],
         z_collar = st[4],
         z_dome   = st[5],
         z_tip    = st[6],
-        ch       = min(catch_outer_chamfer, (t_r - g_r) * 0.3),
-        rf       = min(groove_root_fillet, (t_r - g_r) * 0.4, g_len * 0.25),
         cb       = min(collar_rear_bevel, (c_r - s_r) * 0.8)
     )
     concat(
-        // Axis bottom start
-        [[0, 0]],
-        // Hemispherical tail end (z = 0 .. t_r)
-        hemisphere_arc(t_r, t_r, 12),
-        // Tail cylinder up to sharp 90-deg catch shoulder
+        rear_body_points(s_d, t_d, g_d, t_len, g_len, r_len, s_len),
         [
-            [t_r, z_catch - ch],
-            [t_r - ch, z_catch],
-            // Sharp 90-deg step down to catch groove with tiny root stress-relief fillet
-            [g_r + rf, z_catch],
-            [g_r + rf * 0.293, z_catch + rf * 0.293],
-            [g_r, z_catch + rf],
-            // Straight catch groove floor
-            [g_r, z_ramp0 - rf * 0.5],
-            // Smooth entry into conical ramp
-            [g_r + (s_r - g_r) * 0.08, z_ramp0 + r_len * 0.06],
-            // Main conical ramp
-            [s_r - (s_r - g_r) * 0.08, z_ramp1 - r_len * 0.06],
-            // Smooth blend into main shaft
-            [s_r, z_ramp1 + 0.15],
-            // Main shaft up to front collar
-            [s_r, z_collar],
-            // Subtle bevel at rear of collar
             [c_r - cb * 0.4, z_collar + cb * 0.4],
             [c_r, z_collar + cb],
-            // Front collar cylinder
             [c_r, z_dome]
         ],
-        // Mushroom dome (semi-ellipse) up to nose apex
         semi_ellipse_arc(d_r, z_dome, d_len, dome_rim_radius, 20),
-        // Close back on axis
         [[0, z_tip]]
+    );
+
+// =============================================================================
+// 2-Piece Rigid PETG Shaft Profile (with dual rounded retention barbs)
+// =============================================================================
+function shaft_2pc_profile_points(
+    s_d = shaft_d,
+    t_d = tail_d,
+    g_d = groove_d
+) =
+    let(
+        s_r = s_d / 2,
+        st = dart_stations(),
+        zc = st[4],                 // 52.2 mm collar stop shoulder
+        sr = stem_d / 2,            // 1.70 mm stem core radius
+        br = stem_barb_d / 2,       // 2.00 mm barb crest radius
+        sf = min(0.25, (s_r - sr) * 0.6), // small stress-relief fillet at shoulder
+        z_end = zc + stem_len       // 63.2 mm stem nose tip
+    )
+    concat(
+        rear_body_points(s_d, t_d, g_d),
+        [
+            // Positive axial stop shoulder for TPU collar rear face
+            [sr + sf, zc],
+            [sr + sf * 0.293, zc + sf * 0.293],
+            [sr, zc + sf],
+
+            // Barb 1 (steeper rear retention face, gentle front push-on ramp)
+            [sr, zc + 2.35],
+            [br, zc + 2.80],
+            [br, zc + 3.35],
+            [sr, zc + 4.10],
+
+            // Inter-barb locking valley
+            [sr, zc + 6.10],
+
+            // Barb 2
+            [br, zc + 6.55],
+            [br, zc + 7.10],
+            [sr, zc + 7.85],
+
+            // Straight stem up to rounded nose cap
+            [sr, z_end - sr]
+        ],
+        top_hemisphere_arc(sr, z_end - sr, 10),
+        [[0, z_end]]
+    );
+
+// =============================================================================
+// 2-Piece Soft TPU 90A Tip Profile (vertical, Z=0 at collar rear face)
+// Single closed 2D hollow-wall polygon => zero 3D booleans, guaranteed manifold!
+// =============================================================================
+function tip_2pc_profile_points(support_free = true) =
+    let(
+        c_r  = collar_d / 2,                              // 3.00 mm
+        d_r  = dome_d / 2,                                // 5.60 mm
+        h_tot = collar_len + dome_len,                    // 18.60 mm
+        flare_h = d_r - c_r,                              // 2.60 mm (exact 45-deg flare)
+        b_r  = stem_d / 2 + tip_bore_clearance / 2,       // 1.675 mm snug TPU bore
+        bp_r = stem_barb_d / 2 + tip_bore_clearance / 2,  // 1.975 mm barb pocket
+        entry_r = min(c_r - 0.55, b_r + 0.45),            // ~2.125 mm funnel lead-in
+        cav_r = tip_cavity_d / 2,                         // 2.25 mm cushion cavity
+        z_stem = stem_len,                                // 11.0 mm stem nose station
+        // Outer dome curve
+        outer_dome = support_free
+            ? concat(
+                [[c_r, collar_len]],
+                semi_ellipse_arc(d_r, collar_len + flare_h, h_tot - (collar_len + flare_h), 0, 20)
+              )
+            : concat(
+                [[c_r, collar_len]],
+                semi_ellipse_arc(d_r, collar_len, dome_len, dome_rim_radius, 20)
+              ),
+        // Inner cavity top & transition down to stem nose station
+        inner_top = tip_cushion_cavity
+            ? [
+                // 45-deg support-free conical roof closing on Z axis
+                [0, z_stem + 0.60 + 1.80 + cav_r],        // z = 15.65 mm (2.95 mm nose wall)
+                [cav_r, z_stem + 0.60 + 1.80],            // z = 13.40 mm
+                [cav_r, z_stem + 0.60],                   // z = 11.60 mm (45-deg entry flare)
+                [b_r, z_stem]                             // z = 11.00 mm
+              ]
+            : [
+                [0, z_stem + b_r],                        // 45-deg support-free blind cone
+                [b_r, z_stem]
+              ]
+    )
+    concat(
+        // Bottom collar ring (Z = 0) with tiny outer elephant-foot relief chamfer
+        [
+            [entry_r, 0],
+            [c_r - 0.25, 0],
+            [c_r, 0.25]
+        ],
+        outer_dome,
+        [[0, h_tot]],
+        // Inner bore descending from cushion roof back down to Z = 0
+        inner_top,
+        [
+            // Matching pocket for Barb 2
+            [b_r, 7.85],
+            [bp_r, 7.10],
+            [bp_r, 6.55],
+            [b_r, 6.10],
+
+            // Middle locking neck
+            [b_r, 4.10],
+
+            // Matching pocket for Barb 1
+            [bp_r, 3.35],
+            [bp_r, 2.80],
+            [b_r, 2.35],
+
+            // Lower locking neck & funnel entry chamfer
+            [b_r, 0.50]
+        ]
     );
 
 // =============================================================================
 // Core 3D Solids
 // =============================================================================
 
-// Exact axially symmetric dart along +Z (tail at Z=0, nose at Z=total_len)
+// Exact axially symmetric 1-piece dart along +Z (tail at Z=0, nose at Z=70.8 mm)
 module dart_solid_vertical(
     s_d = shaft_d,
     t_d = tail_d,
@@ -202,13 +347,31 @@ module dart_solid_vertical(
     c_d = collar_d,
     d_d = dome_d
 ) {
-    rotate_extrude(angle = 360, convexity = 4)
+    rotate_extrude(angle = 360, convexity = 6)
         polygon(points = dart_profile_points(
             s_d = s_d, t_d = t_d, g_d = g_d, c_d = c_d, d_d = d_d
         ));
 }
 
-// Exact dart oriented horizontally along +X, resting on Z=0
+// 2-Piece Rigid PETG Shaft oriented horizontally along +X, resting on Z=0
+module dart_2pc_shaft(
+    s_d = shaft_d,
+    t_d = tail_d,
+    g_d = groove_d
+) {
+    translate([0, 0, max(s_d, t_d) / 2])
+        rotate([0, 90, 0])
+            rotate_extrude(angle = 360, convexity = 6)
+                polygon(points = shaft_2pc_profile_points(s_d = s_d, t_d = t_d, g_d = g_d));
+}
+
+// 2-Piece Soft TPU 90A Tip standing upright collar-down on Z=0
+module dart_2pc_tip(support_free = true) {
+    rotate_extrude(angle = 360, convexity = 6)
+        polygon(points = tip_2pc_profile_points(support_free = support_free));
+}
+
+// Exact 1-piece dart oriented horizontally along +X, resting on Z=0
 module dart_full_exact(
     s_d = shaft_d,
     t_d = tail_d,
@@ -223,15 +386,13 @@ module dart_full_exact(
 module dart_split_half(
     s_d = shaft_d,
     t_d = tail_d,
-    g_d = groove_d,
-    add_alignment_pin = false
+    g_d = groove_d
 ) {
     st = dart_stations();
     total_len = st[6];
     difference() {
         rotate([0, 90, 0])
             dart_solid_vertical(s_d = s_d, t_d = t_d, g_d = g_d);
-        // Cut away everything below Z = 0
         translate([-1, -dome_d, -dome_d])
             cube([total_len + 2, dome_d * 2, dome_d]);
     }
@@ -249,34 +410,20 @@ module dart_full_split_halves(
         dart_split_half(s_d = s_d, t_d = t_d, g_d = g_d);
 }
 
-// Support-free horizontal fit-test dart:
-// - Exact shaft, tail, catch groove, ramp, collar start (52.6 mm), and dome back stop (63.1 mm)
-// - Bottom of shaft has a tiny bed_flat_depth (0.35 mm) flat so the entire shaft
-//   sits directly on Z=0 for zero-support lengthwise strength!
-// - Collar and dome underside are trimmed cleanly flush to Z=0 so NO supports are needed
-//   while preserving exact barrel insertion stops and top/side mushroom profile.
-// - Optional recessed size label on top of the front dome/stop for easy identification.
+// Support-free horizontal fit-test dart (flat bottom for quick barrel-fit checks)
 module dart_fit_test_single(
     s_d = shaft_d,
     label = ""
 ) {
-    // Keep groove diameter proportional to shaft or nominal?
-    // Keep groove_d scaled slightly with shaft_d so radial catch depth stays ~0.925 mm
     g_d = groove_d + (s_d - shaft_d) * 0.5;
     st = dart_stations();
     total_len = st[6];
     z_axis = s_d / 2 - bed_flat_depth;
 
     difference() {
-        union() {
-            // Exact revolved dart shifted so bottom of shaft is -bed_flat_depth below Z=0
-            translate([0, 0, z_axis])
-                rotate([0, 90, 0])
-                    dart_solid_vertical(s_d = s_d, t_d = s_d, g_d = g_d);
-
-            // Add a tiny sacrificial bed-contact bridge under the 2.3 mm catch groove?
-            // Actually at 2.7 mm span, Bambu P2S bridges 2.7 mm effortlessly with zero sag!
-        }
+        translate([0, 0, z_axis])
+            rotate([0, 90, 0])
+                dart_solid_vertical(s_d = s_d, t_d = s_d, g_d = g_d);
 
         // Trim everything below Z = 0 flat to the build plate
         translate([-2, -dome_d, -dome_d])
@@ -309,7 +456,13 @@ module dart_fit_test_pack() {
 // =============================================================================
 // Top-level dispatch
 // =============================================================================
-if (part == "full_exact") {
+if (part == "2pc_shaft") {
+    dart_2pc_shaft();
+} else if (part == "2pc_tip") {
+    dart_2pc_tip(support_free = true);
+} else if (part == "2pc_tip_exact") {
+    dart_2pc_tip(support_free = false);
+} else if (part == "full_exact") {
     dart_full_exact();
 } else if (part == "full_split_halves") {
     dart_full_split_halves();

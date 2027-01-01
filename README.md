@@ -1,20 +1,24 @@
 # RobotDogReplacementDart
 
-Parametric 3D-printable replacement dart for the **Tueesn Robot Dog** (Amazon: `https://a.co/d/0aoOUzxz`), designed for FDM 3D printing on a **Bambu Lab P2S** (0.4 mm nozzle).
+Parametric 3D-printable replacement dart for the **Tueesn Robot Dog** (Amazon: `https://a.co/d/0aoOUzxz`), designed and verified for FDM 3D printing on a **Bambu Lab P2S** (0.4 mm nozzle).
 
-> **Phase 1 — Single-Material Proof of Concept:** This initial release focuses on dialing in the **body diameter, barrel fit, and catch-groove latch geometry** in a single rigid filament (PLA / PLA+ / PETG). Once the catch and firing reliability are proven, a two-piece soft TPU mushroom tip can be added in Phase 2.
+- **Phase 1 (Verified Working):** Single-material `full_exact` printed horizontally in **PETG** (6 walls, `0.12 mm` layers, Snug supports at `0.20 mm` Top Z) fits smoothly, latches at all angles, and test-fires cleanly.
+- **Phase 2 (2-Material Soft Tip):** Rigid **PETG** shaft (`2pc_shaft`) with dual retention barbs + soft **TPU 90A** slip-on mushroom tip (`2pc_tip`, printed upright with **zero supports** and an internal air-cushion chamber for kid-safe play).
 
 ---
 
 ## Visual Verification
 
+### 2-Piece Assembly Cross-Section (PETG Shaft + Soft TPU 90A Tip)
+![2-Piece Assembly Cross-Section](renders/two_piece_assembly.png)
+
 ### 1:1 Overlay Against Calibrated Reference Photo
 ![CAD Profile Overlay](renders/photo_overlay_verification.png)
 
-### Nominal Dimensions
+### Nominal Dimensions (v2 Verified)
 ![Dimensioned Side Profile](renders/dimensioned_profile.png)
 
-### Printable Variants
+### 1-Piece Printable Variants
 ![Printable Variants Preview](renders/variants_preview.png)
 
 ### Interactive Catch & Release Mechanism Diagnostic
@@ -29,7 +33,7 @@ Interactive cutaway and end-on cross-section of the spring-loaded sear catch, tr
 
 Generated `.3mf` and `.stl` meshes are gitignored so the repository stays lean and reproducible. Build all models locally with Docker (no local OpenSCAD or Python install required):
 
-### macOS / Linux
+### macOS / Linux / Git Bash
 ```bash
 ./build.sh
 ```
@@ -43,79 +47,85 @@ Both wrappers automatically build the `robot-dog-dart-builder` Docker image on f
 
 ### Useful Build Options
 ```bash
-# Build only the 3-dart fit-test plate (fastest iteration)
-./build.sh --part fit_test_pack          # Windows: build.bat --part fit_test_pack
+# Build only the 2-piece PETG shaft + standalone TPU 90A tip
+./build.sh --part 2pc_shaft --part 2pc_tip
 
-# Override any CAD parameter without editing the .scad file
-./build.sh -D shaft_d=4.10 -D tail_d=4.10 -D groove_d=2.20
+# Build only the standalone TPU 90A tip (e.g., if tweaking bore fit)
+./build.sh --part 2pc_tip -D tip_bore_clearance=0.00
 
-# Also regenerate dimension/3D preview PNGs in renders/
+# Build only the verified 1-piece PETG dart
+./build.sh --part full_exact
+
+# Also regenerate dimension/3D/cutaway PNGs in renders/
 ./build.sh --render
 
-# Force rebuilding the Docker image
+# Force rebuilding the Docker image after pulling script updates
 ./build.sh --rebuild-image
 ```
 
-*(Prefer a GUI? You can also open [`cad/robot_dog_dart.scad`](cad/robot_dog_dart.scad) directly in OpenSCAD and use the Customizer panel, or run `./scripts/build_models.sh` natively if OpenSCAD is installed.)*
+*(Prefer a GUI? Open [`cad/robot_dog_dart.scad`](cad/robot_dog_dart.scad) directly in OpenSCAD and use the Customizer panel, or run `./scripts/build_models.sh` natively if OpenSCAD is installed.)*
 
 ---
 
 ## Generated Output Files (`exports/`)
 
-Running `./build.sh` or `build.bat` generates both `.3mf` and Binary `.stl` for each variant:
+Running `./build.sh` or `build.bat` generates standalone `.3mf` and Binary `.stl` files for every variant:
 
-| File (`.3mf` & Binary `.stl`) | Description | Supports Needed? | Recommended Use |
+### 2-Piece Soft-Tip Model (PETG + TPU 90A)
+| File (`.3mf` & Binary `.stl`) | Material & Orientation | Supports Needed? | Notes |
 |---|---|---|---|
-| `robot_dog_dart_fit_test_single` | Single support-free horizontal dart at proven `4.25 mm` shaft OD / `2.50 mm` catch neck with `0.35 mm` flat bed contact | **None** | **Recommended for load/fire testing!** Print 2 copies and thumb-flex test 1 before loading |
-| `robot_dog_dart_fit_test_pack` | **3-dart tolerance plate** (`4.15`, `4.25`, `4.35 mm` shaft OD) with `0.35 mm` flat bed contact and crisp flat-pad collar size labels | **None** | Fine-tuning barrel clearance (~12 min print) |
-| `robot_dog_dart_full_split_halves` | Exact 1:1 round OEM dart split cleanly lengthwise into two halves lying flat on the plate | **None** | Smoothest round barrel surface + max bed-fused neck strength (dab of CA glue) |
-| `robot_dog_dart_full_exact` | Exact 1:1 round single-piece OEM dart lying horizontally | **Tree (Auto) or Snug** | True 1-piece round print with full lengthwise catch-neck strength |
+| `robot_dog_dart_2pc_shaft` | **PETG**, horizontal (360° round) | **Snug (`0.20 mm` Top Z)** | Proven v2 shaft & catch groove + dual `Ø4.00 mm` retention barbs and `52.2 mm` stop shoulder (~`0.95 g`) |
+| `robot_dog_dart_2pc_tip` | **TPU 90A**, upright (collar down) | **None** | **Recommended TPU-only tip!** `45°` support-free underside flare, matching barb pockets, and `Ø4.5 mm` internal air-cushion cavity (~`0.65 g`) |
+| `robot_dog_dart_2pc_tip_exact` | **TPU 90A**, upright (collar down) | Small support ring under dome | Exact OEM `90°` flat dome underside with the same internal barb pockets & cushion cavity |
+
+### 1-Piece Models (Single Material)
+| File (`.3mf` & Binary `.stl`) | Supports Needed? | Notes |
+|---|---|---|
+| `robot_dog_dart_full_exact` | **Snug (`0.20 mm` Top Z)** | **Verified working & test-fired in PETG!** Exact 1:1 round 1-piece dart |
+| `robot_dog_dart_full_split_halves` | **None** | Exact 1:1 round dart split lengthwise into two flat halves (dab of CA glue) |
+| `robot_dog_dart_fit_test_single` | **None** | Flat-bottomed single barrel-slide test dart (`4.25 mm`) |
+| `robot_dog_dart_fit_test_pack` | **None** | 3-dart tolerance plate (`4.15`, `4.25`, `4.35 mm`) |
 
 ---
 
-## Measured Reference Dimensions (v2 Calibrated)
+## Verified Dimensions (v2 Calibrated)
 
-Initial measurements from millimeter tape-measure photos, then side-by-side calibrated against a printed `4.25 mm` gauge directly beside the OEM dart:
-
-| Feature | v2 Nominal (mm) | Notes |
+| Feature | Nominal (mm) | Notes |
 |---|---|---|
-| **Overall length** | `70.8` | Tail tip to mushroom dome apex |
-| **Tail & main shaft OD** | `4.25` | Confirmed smooth barrel slide (~`0.10–0.15 mm` clearance vs. OEM); test pack spans `4.15 / 4.25 / 4.35 mm` |
-| **Tail length** | `12.6` | Hemispherical end (`R = 2.125 mm`) to sharp 90° catch lip |
-| **Catch groove OD** | `2.50` | Matches OEM neck; +28% bending strength over v1 `2.30 mm` |
-| **Catch groove flat length** | `2.70` | Includes `0.35 mm` inner root fillet for snap-stress relief |
-| **Groove-to-shaft ramp length** | `2.20` | Smooth conical transition up to main shaft |
-| **Exposed straight shaft length** | `34.7` | Ramp end to front collar (`52.2 mm` total from tail tip) |
-| **Front collar OD × length** | `6.00 × 10.5` | Matches OEM red sleeve section |
-| **Mushroom dome OD × length** | `11.2 × 8.1` | Semi-ellipsoidal nose bumper (`62.7 mm` stop face from tail tip) |
+| **Overall assembled length** | `70.8` | Identical for both 1-piece and assembled 2-piece darts |
+| **Tail & main shaft OD** | `4.25` | Verified smooth barrel slide & catch hold |
+| **Tail length** | `12.6` | Hemispherical end (`R = 2.125 mm`) to sharp `90°` catch lip |
+| **Catch groove OD × length** | `2.50 × 2.70` | `0.35 mm` inner root fillet; verified sturdy in PETG |
+| **Groove-to-shaft ramp** | `2.20` | Smooth conical transition up to main shaft |
+| **Exposed straight shaft** | `34.7` | Ramp end to collar stop shoulder (`52.2 mm` from tail tip) |
+| **2-piece stem & barbs** | `Ø3.40` core / `Ø4.00` barbs × `11.0` | Interlocks into `Ø3.35` / `Ø3.95 mm` TPU pockets (`-0.05 mm` snug fit) |
+| **Front collar OD × length** | `6.00 × 10.5` | `1.03–1.33 mm` TPU collar wall thickness (3 solid TPU walls) |
+| **Mushroom dome OD × length** | `11.2 × 8.1` | `Ø4.5 mm` support-free `45°` internal air-cushion chamber |
 
 ---
 
 ## Recommended Bambu Studio Settings (Bambu Lab P2S)
 
-**Critical strength rule:** Always print the darts **horizontally** (as already oriented in the exported files) with **6+ wall loops**. The catch groove is `2.50 mm` thick—printing horizontally with solid wall loops runs continuous extruded strands lengthwise through the neck for **5–10× greater snap resistance** than vertical printing or low-wall infill.
+### 1. Rigid Shafts (`2pc_shaft` or 1-piece `full_exact`) — PETG
+- **Material:** **PETG** (e.g., Bambu PETG HF / PETG Basic — verified working; PLA Tough / PLA+ or ABS/ASA also work; avoid PLA Basic/Matte/Silk and `-CF`/`-GF`)
+- **Orientation:** **Horizontal** (as exported—critical so strands run lengthwise through the `2.50 mm` catch neck)
+- **Layer height:** `0.12 mm High Quality` (0.4 mm nozzle)
+- **Wall generator:** `Arachne`
+- **Wall loops:** **`6`** (forces 100% solid longitudinal perimeters through shaft, catch neck, and barbs)
+- **Supports:** **ON** → `Normal (auto)` / **`Snug`** (or `Tree Slim`), **`Top Z distance: 0.20 mm`**, `Top interface layers: 2`, `Top interface spacing: 0.25–0.30 mm`, `XY distance: 0.35 mm`
 
-- **Material:** **PETG** (e.g., Bambu PETG HF / PETG Basic — best overall; flexes instead of snapping) or **PLA Tough / PLA+** (or ABS/ASA). *Avoid PLA Basic/Matte/Silk and `-CF`/`-GF` filaments for load/fire testing.*
-- **Nozzle:** `0.4 mm`
-- **Layer height:** `0.12 mm` High Quality (or `0.16 mm` Optimal) for crisp roundness and a clean `90°` catch step
-- **Wall generator:** **Arachne** (handles the `2.50 mm` neck cleanly with solid perimeter paths)
-- **Wall loops:** **`6`** (forces **100% solid longitudinal perimeters** through the entire shaft, tail, and catch neck—no diagonal infill weak spots)
-- **Sparse infill:** `100%` (or `25%` Gyroid if you want the dome lighter; the shaft/neck is already 100% solid with 6 walls)
-- **Seam position:** `Aligned` (place on the top or side away from the bottom flat)
-- **Brim:** `Outer brim only` (`3–5 mm`, `0.15 mm` gap) recommended for `fit_test_*` and `full_split_halves` to keep the slim tail tips firmly anchored
-- **Supports:**
-  - `fit_test_pack`, `fit_test_single`, `full_split_halves`: **OFF** (zero supports needed)
-  - `full_exact`: **ON** — `Tree (auto)` or `Normal (snug)`, `Top Z distance: 0.16–0.20 mm`; lightly deburr the underside with 220-grit sandpaper before loading
+### 2. Soft Mushroom Tip (`2pc_tip`) — Pink TPU 90A
+- **Feed path:** Load **TPU 90A on the external spool** (do **not** run 90A through a standard AMS) and dry the spool first if stringy.
+- **Orientation:** **Upright, collar down** (as exported — `Z = 0` at collar base)
+- **Supports:** **OFF** (`2pc_tip` has a `45°` underside flare and `45°` internal cavity ceiling—100% support-free!)
+- **Layer height:** `0.16 mm` (or `0.12 mm` for an even smoother dome)
+- **Wall generator:** `Arachne`
+- **Wall loops:** **`2` or `3`** (`2` walls = extra squishy dome; `3` walls = firmer collar grip while still bouncy)
+- **Sparse infill:** **`10–15% Gyroid`** (keeps the dome soft and compressible)
+- **Brim:** `Outer brim only` (`3 mm`, `0.15 mm` gap) optional if your textured PEI plate needs extra grip on the `Ø6.0 mm` base
+- **Batching multiple tips:** Clone `robot_dog_dart_2pc_tip.3mf` in Bambu Studio and set **`Others → Special mode → Print sequence: By object`** so the nozzle never travels between tips—virtually eliminating TPU stringing!
 
----
-
-## Fit-Testing & Troubleshooting Cheat Sheet
-
-1. Print **2 copies** of `exports/robot_dog_dart_fit_test_single.3mf` (or `fit_test_pack.3mf`) in **PETG / PLA+** with **6 wall loops**.
-2. **Pre-chamber thumb check:** Firmly flex and pull the tail of one spare dart at the catch groove with your fingers before loading the second copy into the robot dog.
-3. Test **barrel slide** (smooth with slight clearance), **latch click/hold** (stays seated under spring tension), and **firing release** (fires cleanly).
-4. Adjust parameters permanently at the top of [`cad/robot_dog_dart.scad`](cad/robot_dog_dart.scad) or pass quick overrides via `-D`:
-   - **Dart won't slide into barrel:** Decrease `shaft_d` & `tail_d` by `0.10–0.15 mm`.
-   - **Slides in but won't click/latch:** Try shifting `tail_len` by `±0.5 mm`, widening `groove_len` to `3.2 mm`, or reducing `groove_d` to `2.35 mm` for a deeper catch pocket.
-   - **Latches but slips out prematurely:** Check that the `90°` catch lip has no burr, reduce `groove_d` to `2.35 mm`, or set `catch_outer_chamfer=0.05`.
-   - **Won't release / jams on fire:** Slightly increase `groove_d` (`2.60 mm`) or reduce `shaft_d` by `0.10 mm`.
+### Assembling the 2-Piece Dart
+1. Deburr the `2pc_shaft` underside lightly if needed.
+2. Push the `2pc_tip` firmly onto the dual-barbed PETG stem until the collar seats flush against the `52.2 mm` shoulder (you'll feel both barbs click into the internal TPU pockets).
+3. *(Tip: a tiny drop of rubbing alcohol or soapy water inside the TPU bore makes it glide on effortlessly, then evaporates dry for a rock-solid grip. If you want it slightly looser or tighter, rebuild with `-D tip_bore_clearance=0.05` or `-D tip_bore_clearance=-0.10`.)*

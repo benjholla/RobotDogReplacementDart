@@ -25,16 +25,16 @@ Wrapper options:
   -h, --help        Show this help message
 
 Build options (forwarded to scripts/build_models.sh inside Docker):
-  --part <name>     Build only one variant (fit_test_pack, fit_test_single,
-                    full_exact, full_split_halves)
+  --part <name>     Build only one variant (2pc_shaft, 2pc_tip, 2pc_tip_exact,
+                    full_exact, full_split_halves, fit_test_single, fit_test_pack)
   --render          Also regenerate PNG plots in renders/
   --no-verify       Skip watertight/manifold STL verification
   -D key=value      Override any parameter in cad/robot_dog_dart.scad
 
 Examples:
   ./build.sh
-  ./build.sh --part fit_test_pack
-  ./build.sh -D shaft_d=4.10 -D tail_d=4.10 -D groove_d=2.20
+  ./build.sh --part 2pc_shaft --part 2pc_tip
+  ./build.sh --part 2pc_tip -D tip_bore_clearance=0.00
   ./build.sh --render
 EOF
       exit 0

@@ -34,16 +34,16 @@ echo   --rebuild-image   Force rebuilding the Docker builder image
 echo   -h, --help        Show this help message
 echo.
 echo Build options ^(forwarded to scripts/build_models.sh inside Docker^):
-echo   --part ^<name^>     Build only one variant ^(fit_test_pack, fit_test_single,
-echo                     full_exact, full_split_halves^)
+echo   --part ^<name^>     Build only one variant ^(2pc_shaft, 2pc_tip, 2pc_tip_exact,
+echo                     full_exact, full_split_halves, fit_test_single, fit_test_pack^)
 echo   --render          Also regenerate PNG plots in renders\
 echo   --no-verify       Skip watertight/manifold STL verification
 echo   -D key=value      Override any parameter in cad/robot_dog_dart.scad
 echo.
 echo Examples:
 echo   build.bat
-echo   build.bat --part fit_test_pack
-echo   build.bat -D shaft_d=4.10 -D tail_d=4.10 -D groove_d=2.20
+echo   build.bat --part 2pc_shaft --part 2pc_tip
+echo   build.bat --part 2pc_tip -D tip_bore_clearance=0.00
 echo   build.bat --render
 exit /b 0
 
