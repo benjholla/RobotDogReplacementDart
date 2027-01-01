@@ -106,6 +106,8 @@ Running `./build.sh` or `build.bat` generates standalone `.3mf` and Binary `.stl
 
 ## Recommended Bambu Studio Settings (Bambu Lab P2S)
 
+> **Full per-model advanced settings & exact Bambu Studio menu paths:** See **[`PRINTING.md`](PRINTING.md)** for the complete 7-model matrix (including `On build plate only` for `2pc_tip_exact`, Textured PEI release for TPU 90A, `Elephant foot compensation`, `Avoid crossing walls`, and optional AMS PLA support-interface settings).
+
 ### 1. Rigid Shafts (`2pc_shaft` or 1-piece `full_exact`) — PETG
 - **Material:** **PETG** (e.g., Bambu PETG HF / PETG Basic — verified working; PLA Tough / PLA+ or ABS/ASA also work; avoid PLA Basic/Matte/Silk and `-CF`/`-GF`)
 - **Orientation:** **Horizontal** (as exported—critical so strands run lengthwise through the `2.50 mm` catch neck)
